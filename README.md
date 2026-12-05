@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏴 dsh-gitea <img src="assets/logos/gitea.svg" alt="Gitea" width="36"> <img src="assets/logos/forgejo.svg" alt="Forgejo" width="36">
+# 🏴 dsh-fortea <img src="assets/logos/gitea.svg" alt="Gitea" width="36"> <img src="assets/logos/forgejo.svg" alt="Forgejo" width="36">
 
 🇬🇧 **English** | 🇨🇳 [中文](README.zh.md) | 🇷🇺 [Русский](README.ru.md)
 
@@ -10,7 +10,7 @@ Main repo on [pvlb.dev/dsh-plugins/dsh-gitea](https://git.pvlb.dev/dsh-plugins/d
 
 96 first-class tools · preset-switchable surface · settings page · live Git status chip
 
-[Install](#install) · [Configure](#configure) · [The toolset](#the-toolset) · [Safety](#safety-by-default) · [Development](#development) · [npm](https://www.npmjs.com/package/dsh-gitea)
+[Install](#install) · [Configure](#configure) · [The toolset](#the-toolset) · [Safety](#safety-by-default) · [Development](#development) · [npm](https://www.npmjs.com/package/dsh-fortea)
 
 <img src="assets/illustrations/whale-forge.jpg" alt="A whale blacksmith resting at the forge, tea in one hand — the mood of a well-run repository" width="860">
 
@@ -20,7 +20,7 @@ Main repo on [pvlb.dev/dsh-plugins/dsh-gitea](https://git.pvlb.dev/dsh-plugins/d
 
 ## What it is
 
-`dsh-gitea` connects a DeepSeek Harness session to your own Gitea or Forgejo
+`dsh-fortea` connects a DeepSeek Harness session to your own Gitea or Forgejo
 instance: the agent gets 96 first-class, schema-declared tools for issues, pull
 requests, reviews, CI, releases and repositories (by default through the 2-tool
 `dispatcher`, which serves each operation's schema on demand), and you get a
@@ -86,14 +86,14 @@ follow-up issue without leaving the chat.
 One command on the DSH host. This is the whole install:
 
 ```bash
-dsh plugin --profile web add dsh-gitea
+dsh plugin --profile web add dsh-fortea
 ```
 
 `web` is the profile name; use your own if you launch DSH with
 `--profile <name>`. The package is published to the public npm registry as
-[`dsh-gitea`](https://www.npmjs.com/package/dsh-gitea).
+[`dsh-fortea`](https://www.npmjs.com/package/dsh-fortea).
 
-The command adds `dsh-gitea` to the profile and selects its bundle — the package
+The command adds `dsh-fortea` to the profile and selects its bundle — the package
 declares `dsh.bundle`, so the plugin row is enabled without a separate Plugin
 Manager step. There is no checkout to bootstrap.
 
@@ -126,7 +126,7 @@ Either way the package is self-contained — `lib/index.js` plus
 
 Two settings are all that matter; the rest of the page can stay default.
 
-1. **Instance URL.** Open **Settings → Gitea** — or **Plugins → dsh-gitea →
+1. **Instance URL.** Open **Settings → Gitea** — or **Plugins → dsh-fortea →
    Configure** — and set `baseUrl`, for example `https://git.example.com`.
 2. **Token.** In Forgejo/Gitea open **Settings → Applications → Generate token**
    with the repository, issue and pull-request scopes (`read:user` covers
@@ -220,7 +220,7 @@ when a workspace only files issues or only reviews pull requests.
 
 ## Verify
 
-- **Settings → Gitea** exists and lists fields; **Plugins** lists `dsh-gitea`
+- **Settings → Gitea** exists and lists fields; **Plugins** lists `dsh-fortea`
   with a **Configure** page. `plugin_manager action=list_bundles` shows the row
   and whether it is enabled.
 - Ask the agent to run **`gitea_whoami`**. It returns the Forgejo user behind
@@ -541,10 +541,19 @@ plugin can react to forge activity without polling.
 
 ## Built on upstream
 
-`dsh-gitea` is a fork of
+`dsh-fortea` is a fork of
 [`GooDAnDReaDY/dsh-gitea`](https://github.com/GooDAnDReaDY/dsh-gitea) (MIT),
 branched at upstream `abfd952` and maintained on the pvlb.dev forge. We carry
 the fixes it needed.
+
+**Renamed in 0.9.0.** The package was published as `dsh-gitea` up to 0.8.10. It
+collided with nothing on the registry but with the upstream plugin's name —
+upstream publishes as `@goodandready/dsh-gitea` — and searching npm for
+`dsh-gitea` returned this fork first. `dsh-fortea` is the same plugin under its
+own name. Existing installs keep working (the old package stays published and is
+marked deprecated); new installs use `dsh-fortea`. The **plugin id `dsh-gitea`
+and the HTTP namespace `/dsh-gitea/*` are unchanged** — configuration, webhook
+URLs and profile rows need no migration.
 
 **Upstream is watched, not developed against.** Its public GitHub tree is
 generated from the author's private source repo — every commit is
@@ -564,7 +573,7 @@ What the fork adds on top of upstream:
 | `scripts/dev-link-dsh.mjs` (`npm run dev:link`) | pnpm `link:` installs do not resolve the plugin's DSH peers |
 | `updates` Config switch + a one-click updater | the updater installs this fork's published package, not upstream's; the switch protects a `link:` dev checkout |
 | `test/` regression suite + `scripts/leak-scan.mjs` | upstream's public tree ships the `npm test` script but not the test files |
-| Unscoped `dsh-gitea` package name and this manual | the fork is a maintained project, not an anonymous snapshot |
+| Unscoped `dsh-fortea` package name and this manual | the fork is a maintained project, not an anonymous snapshot |
 
 Tool fixes carried in the fork: output formatters (row truncation, bare `OK`,
 label ids), wiki CRUD and repo-contents decoding, PR/merge semantics, the
@@ -593,7 +602,7 @@ After a change, reload the half you touched:
   ```yaml
   - id: hmr
     config:
-      root: ["/path/to/dsh-gitea"]
+      root: ["/path/to/dsh-fortea"]
   ```
 
   With that root, Host edits reload without restarting `dsh web`.

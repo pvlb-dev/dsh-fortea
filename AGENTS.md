@@ -100,8 +100,12 @@ metadata only (#4); the body needs
   **truncates past 65,536 bytes from the tail, silently**; the nightly
   healthcheck warns at 90 % and flags an orphaned topic or one past 24 KB. New
   detail goes into an `AGENTS.d/` topic with a trigger row here, never inline.
-- **Fork identity.** Package name `dsh-gitea`, bundle row id `dsh-gitea`; never
-  rename either. `origin` is the only push target; `upstream` is fetch-only.
+- **Fork identity.** Distribution name `dsh-fortea` (npm package, GitHub repo);
+  **plugin id and HTTP namespace stay `dsh-gitea`** — the id is the
+  profile/config key and the webhook path, so it does not follow the package
+  name. Renaming the distribution is a release decision; renaming the id would
+  be a config migration. `origin` is the only push target; `upstream` is
+  fetch-only.
 - **The public tree is product-only.** Everything that serves management —
   runbooks, identity, session history, planning — lives in `AGENTS.d/`, the
   gitignored clone of `agentic/dsh-gitea`; the only local path outside it is

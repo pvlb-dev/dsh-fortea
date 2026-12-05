@@ -56,9 +56,9 @@ jobs:
           version="$(node -p "require('./package.json').version")"
           npm config set registry https://registry.npmjs.org/
           npm config set //registry.npmjs.org/:_authToken "$NODE_AUTH_TOKEN"
-          if npm view "dsh-gitea@$version" version >/dev/null 2>&1; then
-            echo "dsh-gitea@$version is already on npmjs; nothing to do."
+          if npm view "dsh-fortea@$version" version >/dev/null 2>&1; then
+            echo "dsh-fortea@$version is already on npmjs; nothing to do."
             exit 0
           fi
           npm stage publish
-          echo "::notice::Staged dsh-gitea@$version on npmjs. A maintainer must approve it with 2FA (npm stage approve <stage-id>, or the package page on npmjs.com) before it is published."
+          echo "::notice::Staged dsh-fortea@$version on npmjs. A maintainer must approve it with 2FA (npm stage approve <stage-id>, or the package page on npmjs.com) before it is published."

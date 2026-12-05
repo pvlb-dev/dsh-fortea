@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.9.0] - 2026-12-05
+
+### Renamed to `dsh-fortea`
+
+- The package was published as `dsh-gitea` up to 0.8.10. There was no registry
+  collision — upstream publishes as `@goodandready/dsh-gitea` — but npm search
+  for `dsh-gitea` returned this fork first, which is the kind of duplicate that
+  matters. The plugin is distributed as **`dsh-fortea`** from here on.
+- The **plugin id `dsh-gitea` and the HTTP namespace `/dsh-gitea/*` are
+  unchanged**: profiles, saved configuration and webhook URLs need no
+  migration. What changed is the distribution name only — `package.json`, the
+  bundle patch's `name`, the updater's package reference, the publish workflows
+  and the three READMEs.
+- `dsh-gitea` stays published on npmjs (final version 0.8.10) and is marked
+  deprecated with a pointer to `dsh-fortea`; existing installs keep working.
+- The next fork release is `0.9.1`; the history compaction (#60) keeps its own
+  release when the operator approves it.
+
 ## [0.8.10] - 2026-12-05
 
 ### #77 — the dispatcher description loses the operation catalog

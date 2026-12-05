@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏴 dsh-gitea <img src="assets/logos/gitea.svg" alt="Gitea" width="36"> <img src="assets/logos/forgejo.svg" alt="Forgejo" width="36">
+# 🏴 dsh-fortea <img src="assets/logos/gitea.svg" alt="Gitea" width="36"> <img src="assets/logos/forgejo.svg" alt="Forgejo" width="36">
 
 🇬🇧 [English](README.md) | 🇨🇳 [中文](README.zh.md) | 🇷🇺 **Русский**
 
@@ -10,7 +10,7 @@
 
 96 первоклассных инструментов · переключаемая поверхность пресетов · страница настроек · живой бейдж Git-статуса
 
-[Установка](#установка) · [Настройка](#настройка) · [Набор инструментов](#набор-инструментов) · [Безопасность](#безопасность-по-умолчанию) · [Разработка](#разработка) · [npm](https://www.npmjs.com/package/dsh-gitea)
+[Установка](#установка) · [Настройка](#настройка) · [Набор инструментов](#набор-инструментов) · [Безопасность](#безопасность-по-умолчанию) · [Разработка](#разработка) · [npm](https://www.npmjs.com/package/dsh-fortea)
 
 <img src="assets/illustrations/whale-forge.jpg" alt="Кит-кузнец отдыхает у горна с чашкой чая — настроение ухоженного репозитория" width="860">
 
@@ -20,7 +20,7 @@
 
 ## Что это
 
-`dsh-gitea` подключает сессию DeepSeek Harness к вашему экземпляру Gitea или
+`dsh-fortea` подключает сессию DeepSeek Harness к вашему экземпляру Gitea или
 Forgejo: агент получает 96 первоклассных инструментов (по умолчанию — через два
 мета-инструмента `dispatcher`, которые открывают все операции и их схемы по
 запросу) для issue, pull request'ов, ревью, CI, релизов и репозиториев, а вы —
@@ -88,14 +88,14 @@ follow-up issue, не покидая чат.
 Одна команда на хосте DSH. Это вся установка:
 
 ```bash
-dsh plugin --profile web add dsh-gitea
+dsh plugin --profile web add dsh-fortea
 ```
 
 `web` — имя профиля; используйте своё, если запускаете DSH с
 `--profile <name>`. Пакет опубликован в публичном npm-реестре как
-[`dsh-gitea`](https://www.npmjs.com/package/dsh-gitea).
+[`dsh-fortea`](https://www.npmjs.com/package/dsh-fortea).
 
-Команда добавляет `dsh-gitea` в профиль и выбирает его bundle — пакет
+Команда добавляет `dsh-fortea` в профиль и выбирает его bundle — пакет
 объявляет `dsh.bundle`, поэтому строка плагина включается без отдельного шага
 в Plugin Manager. Checkout для bootstrap не нужен, и `npm run dev:link`
 **не** требуется: этот скрипт существует только для установок рабочей копии
@@ -128,7 +128,7 @@ dsh plugin --profile web add https://git.pvlb.dev/dsh-plugins/dsh-gitea.git#v0.8
 Используйте, когда с хоста DSH недоступны ни npmjs, ни git-remote:
 
 ```bash
-dsh plugin --profile web add https://git.pvlb.dev/api/packages/dsh-plugins/npm/dsh-gitea/-/0.8.4/dsh-gitea-0.8.4.tgz
+dsh plugin --profile web add https://git.pvlb.dev/api/packages/dsh-plugins/npm/dsh-gitea/-/0.8.4/dsh-fortea-0.8.4.tgz
 ```
 
 В любом случае пакет самодостаточен — `lib/index.js` плюс
@@ -139,7 +139,7 @@ dsh plugin --profile web add https://git.pvlb.dev/api/packages/dsh-plugins/npm/d
 Достаточно двух настроек; остальное на странице можно оставить по умолчанию.
 
 1. **URL экземпляра.** Откройте **Настройки → Gitea** — или **Plugins →
-   dsh-gitea → Configure** — и задайте `baseUrl`, например
+   dsh-fortea → Configure** — и задайте `baseUrl`, например
    `https://git.example.com`.
 2. **Токен.** В Forgejo/Gitea откройте **Settings → Applications → Generate
    token** с областями repository, issue и pull-request (`read:user`
@@ -237,7 +237,7 @@ dsh plugin --profile web add https://git.pvlb.dev/api/packages/dsh-plugins/npm/d
 ## Проверка
 
 - **Настройки → Gitea** существуют и перечисляют поля; **Plugins** показывает
-  `dsh-gitea` со страницей **Configure**. `plugin_manager action=list_bundles`
+  `dsh-fortea` со страницей **Configure**. `plugin_manager action=list_bundles`
   показывает строку и её включённость.
 - Попросите агента выполнить **`gitea_whoami`**. Он вернёт пользователя
   Forgejo, стоящего за вашим токеном, — это одной командой доказывает
@@ -575,11 +575,21 @@ worktree, собрать мусор worktree, анализ логов CI, осм
 
 ## На основе upstream
 
-`dsh-gitea` — форк
+`dsh-fortea` — форк
 [`GooDAnDReaDY/dsh-gitea`](https://github.com/GooDAnDReaDY/dsh-gitea) (MIT),
 ответвлённый от upstream `abfd952` и поддерживаемый на forge pvlb.dev. Мы
 запускаем его в собственном развёртывании DeepSeek Harness и несём исправления
 и склеивающий код, которые ему понадобились.
+
+**Переименован в 0.9.0.** До 0.8.10 пакет публиковался как `dsh-gitea`: на
+registry он ни с чем не конфликтовал, но совпадал по имени с upstream-плагином,
+который публикуется как `@goodandready/dsh-gitea`, а поиск `dsh-gitea` в npm
+находил этот форк первым. `dsh-fortea` — тот же плагин под собственным именем.
+Существующие установки продолжают работать (старый пакет остаётся
+опубликованным и помечен deprecated); новые установки используют `dsh-fortea`.
+**Идентификатор плагина `dsh-gitea` и HTTP-пространство `/dsh-gitea/*` не
+меняются** — конфигурация, URL webhook'ов и строки профиля не требуют
+миграции.
 
 **За upstream наблюдаем, но не разрабатываем против него.** Его публичное
 дерево GitHub генерируется из приватного исходного репозитория автора — каждый
@@ -601,7 +611,7 @@ worktree, собрать мусор worktree, анализ логов CI, осм
 | переключатель Config `updates` + updater, нацеленный на npm-реестр Forgejo | updater ставит **наш** опубликованный пакет, а не upstream; переключатель защищает dev-checkout `link:` |
 | регрессионный набор `test/` + `scripts/leak-scan.mjs` | публичное дерево upstream поставляет скрипт `npm test`, но не файлы тестов |
 | `.forgejo/workflows/ci.yml` + `publish.yml` | проверки на каждый push в `master`; публикации по тегам идут в наш собственный npm-реестр |
-| имя пакета без scope `dsh-gitea`, теги версий, этот README + `AGENTS.md` | форк — поддерживаемый проект, а не анонимный снимок |
+| имя пакета без scope `dsh-fortea`, теги версий, этот README + `AGENTS.md` | форк — поддерживаемый проект, а не анонимный снимок |
 
 Исправления инструментов, которые несёт форк: форматтеры вывода (обрезка
 строк, голый `OK`, id меток), CRUD wiki и декодирование repo-contents,
@@ -631,7 +641,7 @@ npm run dev:link    # node scripts/dev-link-dsh.mjs
   ```yaml
   - id: hmr
     config:
-      root: ["/path/to/dsh-gitea"]
+      root: ["/path/to/dsh-fortea"]
   ```
 
   С таким root правки Host перезагружаются без перезапуска `dsh web`.
@@ -677,7 +687,7 @@ npm run test:leaks   # гигиена публикуемого дерева: п�
   Actions-токен (секрет `RELEASE_TOKEN` его переопределяет) и оставляет
   существующий релиз нетронутым, поэтому notes, отредактированные в UI,
   переживают последующие перезапуски. Та же страница несёт tarball:
-  `.../releases/download/v<version>/dsh-gitea-<version>.tgz`.
+  `.../releases/download/v<version>/dsh-fortea-<version>.tgz`.
 
 - Реестры: Forgejo —
   `https://git.pvlb.dev/api/packages/dsh-plugins/npm/` (секрет `NPM_TOKEN`,
@@ -702,7 +712,7 @@ npm run test:leaks   # гигиена публикуемого дерева: п�
 ```bash
 # обновите package.json + CHANGELOG.md, закоммитьте
 git push origin master
-git tag -a v0.8.4 -m "dsh-gitea 0.8.4"
+git tag -a v0.8.4 -m "dsh-fortea 0.8.4"
 git push origin v0.8.4        # запускает publish.yml, publish-npmjs.yml и release.yml
 
 # npmjs выполняет staged-публикацию: одобрите staged-версию через 2FA
@@ -712,11 +722,11 @@ npm stage approve <stage-id>
 
 Версионирование:
 
-- Текущая версия форка — `0.8.10`, тег `v0.8.10`; более ранние сборки
+- Текущая версия форка — `0.9.0`, тег `v0.9.0`; более ранние сборки
   использовали `<upstream base>-dsh.<n>` (например, `0.7.40-dsh.7`),
-  hotfix'ы могут использовать `0.8.10-dsh.<n>`. Помечайте тегом каждое
+  hotfix'ы могут использовать `0.9.0-dsh.<n>`. Помечайте тегом каждое
   состояние, живущее на сервере.
-- Откат: `git checkout v0.8.10`, выключите и включите bundle, жёстко обновите
+- Откат: `git checkout v0.9.0`, выключите и включите bundle, жёстко обновите
   страницу.
 - `CHANGELOG.md` получает запись форка на каждый релиз; записи upstream
   остаются нетронутыми.

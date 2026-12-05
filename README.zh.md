@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏴 dsh-gitea <img src="assets/logos/gitea.svg" alt="Gitea" width="36"> <img src="assets/logos/forgejo.svg" alt="Forgejo" width="36">
+# 🏴 dsh-fortea <img src="assets/logos/gitea.svg" alt="Gitea" width="36"> <img src="assets/logos/forgejo.svg" alt="Forgejo" width="36">
 
 🇬🇧 [English](README.md) | 🇨🇳 **中文** | 🇷🇺 [Русский](README.ru.md)
 
@@ -10,7 +10,7 @@
 
 96 个一等工具 · 可按预设切换的工具面 · 设置页 · 实时 Git 状态徽标
 
-[安装](#安装) · [配置](#配置) · [工具集](#工具集) · [安全](#默认即安全) · [开发](#开发) · [npm](https://www.npmjs.com/package/dsh-gitea)
+[安装](#安装) · [配置](#配置) · [工具集](#工具集) · [安全](#默认即安全) · [开发](#开发) · [npm](https://www.npmjs.com/package/dsh-fortea)
 
 <img src="assets/illustrations/whale-forge.jpg" alt="一头鲸鱼铁匠在锻炉边歇息，一手端着茶——一个打理得当的仓库该有的样子" width="860">
 
@@ -20,7 +20,7 @@
 
 ## 这是什么
 
-`dsh-gitea` 把 DeepSeek Harness 会话连接到你自己托管的 Gitea 或 Forgejo
+`dsh-fortea` 把 DeepSeek Harness 会话连接到你自己托管的 Gitea 或 Forgejo
 实例：agent 获得 96 个 schema 显式声明的一等工具，覆盖 issue、pull request、
 评审、CI、release 和仓库（默认通过 2 个 `dispatcher` 元工具按需提供每个操作
 的 schema）；你则在会话头部获得一个 **设置 → Gitea** 页面和一个
@@ -76,14 +76,14 @@ issue，全程都不用离开对话。
 在 DSH 主机上执行一条命令，整个安装就完成了：
 
 ```bash
-dsh plugin --profile web add dsh-gitea
+dsh plugin --profile web add dsh-fortea
 ```
 
 `web` 是 profile 名；如果你用 `--profile <name>` 启动 DSH，换成自己的即可。
 包已发布到公共 npm registry：
-[`dsh-gitea`](https://www.npmjs.com/package/dsh-gitea)。
+[`dsh-fortea`](https://www.npmjs.com/package/dsh-fortea)。
 
-该命令会把 `dsh-gitea` 加入 profile 并选中它的 bundle —— 包声明了
+该命令会把 `dsh-fortea` 加入 profile 并选中它的 bundle —— 包声明了
 `dsh.bundle`，所以插件行无需单独的 Plugin Manager 步骤就会启用。没有需要
 bootstrap 的 checkout，也**不需要** `npm run dev:link`：那个脚本只用于工作
 副本的 `link:` 安装。
@@ -113,7 +113,7 @@ tarball 拉取，安装会以 `ERR_PNPM_TARBALL_HTTP_STATUS … 404` 失败。
 当 DSH 主机既够不到 npmjs、也够不到 git 远端时，用这个：
 
 ```bash
-dsh plugin --profile web add https://git.pvlb.dev/api/packages/dsh-plugins/npm/dsh-gitea/-/0.8.4/dsh-gitea-0.8.4.tgz
+dsh plugin --profile web add https://git.pvlb.dev/api/packages/dsh-plugins/npm/dsh-gitea/-/0.8.4/dsh-fortea-0.8.4.tgz
 ```
 
 无论哪种方式，包都是自包含的 —— `lib/index.js` 加 `cordis.patch.yml` ——
@@ -123,7 +123,7 @@ dsh plugin --profile web add https://git.pvlb.dev/api/packages/dsh-plugins/npm/d
 
 只有两项设置重要，其余保持默认即可。
 
-1. **实例 URL。** 打开 **设置 → Gitea** —— 或 **Plugins → dsh-gitea →
+1. **实例 URL。** 打开 **设置 → Gitea** —— 或 **Plugins → dsh-fortea →
    Configure** —— 设置 `baseUrl`，例如 `https://git.example.com`。
 2. **Token。** 在 Forgejo/Gitea 中打开 **Settings → Applications → Generate
    token**，勾选 repository、issue 和 pull-request 范围（`read:user` 覆盖
@@ -204,7 +204,7 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
 
 ## 验证
 
-- **设置 → Gitea** 存在并列出字段；**Plugins** 里 `dsh-gitea` 带一个
+- **设置 → Gitea** 存在并列出字段；**Plugins** 里 `dsh-fortea` 带一个
   **Configure** 页面。`plugin_manager action=list_bundles` 会显示该行以及是否
   启用。
 - 让 agent 运行 **`gitea_whoami`**。它返回 token 背后的 Forgejo 用户，一次
@@ -490,10 +490,17 @@ webhook，并做一次试运行的工作树垃圾回收检查 —— 不会删�
 
 ## 基于上游
 
-`dsh-gitea` 是
+`dsh-fortea` 是
 [`GooDAnDReaDY/dsh-gitea`](https://github.com/GooDAnDReaDY/dsh-gitea)（MIT）的
 fork，从上游 `abfd952` 分叉，在 pvlb.dev forge 上维护。我们把它跑在自己的
 DeepSeek Harness 部署上，并带上它需要的修复和部署粘合代码。
+
+**0.9.0 起更名。** 在此之前包以 `dsh-gitea` 发布到 0.8.10。它与 registry 上的
+包并不冲突，但与上游插件的名字重复 —— 上游发布为
+`@goodandready/dsh-gitea`，而在 npm 上搜索 `dsh-gitea` 会先找到本 fork。
+`dsh-fortea` 是同一个插件，用自己的名字。已有安装继续可用（旧包仍在，并标记为
+deprecated）；新安装使用 `dsh-fortea`。**插件 id `dsh-gitea` 与 HTTP 命名空间
+`/dsh-gitea/*` 保持不变** —— 配置、webhook URL 和 profile 行都无需迁移。
 
 **上游是观察对象，不是开发目标。** 它的公开 GitHub 树由作者的私有源码仓库
 生成 —— 每个提交都是 `chore(publish): sanitized tree from <sha>` —— 所以针对
@@ -512,7 +519,7 @@ DeepSeek Harness 部署上，并带上它需要的修复和部署粘合代码。
 | `updates` Config 开关 + 指向 Forgejo npm registry 的更新器 | 更新器安装的是**我们**发布的包，不是上游的；开关保护 `link:` 开发 checkout |
 | `test/` 回归套件 + `scripts/leak-scan.mjs` | 上游公开树带了 `npm test` 脚本却没有测试文件 |
 | `.forgejo/workflows/ci.yml` + `publish.yml` | 每次 push 到 `master` 都检查；打 tag 的发布进我们自己的 npm registry |
-| 无 scope 的 `dsh-gitea` 包名、版本 tag、本 README + `AGENTS.md` | 这个 fork 是维护中的项目，不是匿名快照 |
+| 无 scope 的 `dsh-fortea` 包名、版本 tag、本 README + `AGENTS.md` | 这个 fork 是维护中的项目，不是匿名快照 |
 
 fork 中携带的工具修复：输出格式化（行截断、裸 `OK`、标签 id）、wiki CRUD 与
 repo-contents 解码、PR/合并语义、覆盖工具面的 #19–#38 QA 清扫，以及 #44 的
@@ -539,7 +546,7 @@ gitignore 的 `node_modules/`；它从不写入 DSH 安装。registry 或 git �
   ```yaml
   - id: hmr
     config:
-      root: ["/path/to/dsh-gitea"]
+      root: ["/path/to/dsh-fortea"]
   ```
 
   有了这个 root，Host 端的修改无需重启 `dsh web` 就会重载。
@@ -581,7 +588,7 @@ npm run test:leaks   # 可发布树卫生：私有路径/scope/token 字面量/�
   该确切版本的安装命令。工作流使用自动的 Actions token（`RELEASE_TOKEN`
   密钥可覆盖它），并保持已有 release 不动，所以在 UI 里编辑过的 notes 在
   之后重跑时仍然保留。同一页面带着 tarball：
-  `.../releases/download/v<version>/dsh-gitea-<version>.tgz`。
+  `.../releases/download/v<version>/dsh-fortea-<version>.tgz`。
 
 - 注册表：Forgejo 的是
   `https://git.pvlb.dev/api/packages/dsh-plugins/npm/`（密钥 `NPM_TOKEN`，
@@ -605,7 +612,7 @@ npm run test:leaks   # 可发布树卫生：私有路径/scope/token 字面量/�
 ```bash
 # 更新 package.json + CHANGELOG.md，提交
 git push origin master
-git tag -a v0.8.4 -m "dsh-gitea 0.8.4"
+git tag -a v0.8.4 -m "dsh-fortea 0.8.4"
 git push origin v0.8.4        # 触发 publish.yml、publish-npmjs.yml 和 release.yml
 
 # npmjs 走暂存发布：用 2FA 批准暂存版本
@@ -615,10 +622,10 @@ npm stage approve <stage-id>
 
 版本管理：
 
-- 当前 fork 版本 `0.8.10`，tag `v0.8.10`；更早的构建使用
+- 当前 fork 版本 `0.9.0`，tag `v0.9.0`；更早的构建使用
   `<upstream base>-dsh.<n>`（例如 `0.7.40-dsh.7`），hotfix 可以使用
-  `0.8.10-dsh.<n>`。服务器上每个生效状态都要打 tag。
-- 回滚：`git checkout v0.8.10`，把 bundle 关掉再打开，硬刷新。
+  `0.9.0-dsh.<n>`。服务器上每个生效状态都要打 tag。
+- 回滚：`git checkout v0.9.0`，把 bundle 关掉再打开，硬刷新。
 - `CHANGELOG.md` 每个 release 加一条 fork 条目；上游条目保持不动。
 - 让 `peerDependencies` 中的 DSH 范围跟上 Harness 预发布线（当前包含
   `>=0.1.7-rc.2 <0.2.0-0`、`>=0.2.0-rc.1 <0.3.0-0` 和

@@ -67,6 +67,27 @@ test('the dispatcher description drops the 96-line catalog (#77)', () => {
   assert.match(description, /own words/)
 })
 
+test('the surface\'s own tool names are diagnosed, not matched (#79)', () => {
+  const reserved = ['gitea', 'gitea_help']
+  for (const name of reserved) {
+    const resolution = resolveQuery(TOOL_DEFS, name, { reserved })
+    assert.equal(resolution.kind, 'reserved', name)
+    assert.equal(resolution.name, name)
+  }
+  // Reserved names are only reserved for the surface that owns them.
+  const asText = resolveQuery(TOOL_DEFS, 'gitea_help')
+  assert.notEqual(asText.kind, 'confident')
+})
+
+test('a generic word alone is not confidence (#79)', () => {
+  for (const ask of ['gitea', 'forgejo', 'git', 'gitea forgejo']) {
+    assert.notEqual(resolveQuery(TOOL_DEFS, ask).kind, 'confident', ask)
+  }
+  // ...but a generic word next to a real one still resolves.
+  assert.equal(resolveQuery(TOOL_DEFS, 'gitea whoami').kind, 'confident')
+  assert.equal(resolveQuery(TOOL_DEFS, 'gitea whoami').def.name, 'gitea_whoami')
+})
+
 test('exact operation names still resolve first', () => {
   const resolution = resolveQuery(TOOL_DEFS, 'gitea_pr_get')
   assert.equal(resolution.kind, 'exact')
@@ -160,6 +181,18 @@ bootTest('the dispatcher ships the short search description (#77)', () => {
   assert.ok(Buffer.byteLength(definition.description) < 1024, `description ${Buffer.byteLength(definition.description)} B`)
   assert.ok(!definition.description.includes('gitea_issue_list — '))
   assert.match(definition.description, /own words/)
+})
+
+bootTest('the dispatcher refuses a tool name as an operation (#79)', async () => {
+  const definition = boot({ preset: 'dispatcher' }).find((def) => def.name === 'gitea')
+  assert.ok(definition)
+  const help = await definition.execute({ operation: 'gitea_help' }, {})
+  assert.equal(help.ok, false)
+  assert.match(help.error, /is a tool, not an operation/)
+  assert.match(help.error, /gitea_help \{ operation: "<exact name>" \}/)
+  const self = await definition.execute({ operation: 'gitea' }, {})
+  assert.equal(self.ok, false)
+  assert.match(self.error, /gitea \{ operation: "<what to do>"/)
 })
 
 bootTest('the render resolves a free-text operation for the formatter (#77)', () => {

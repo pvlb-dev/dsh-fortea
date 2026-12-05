@@ -10,7 +10,7 @@ import {
 } from '../lib/label-bootstrap.js'
 import { formatToolResult } from '../lib/handlers/formatters.js'
 
-const text = (value) => formatToolResult('gitea_label_bootstrap', value)[0].text
+const text = (value) => formatToolResult('fortea_label_bootstrap', value)[0].text
 
 function makeClient(existingNames = [], { failCreate = [] } = {}) {
   const calls = { create: [] }

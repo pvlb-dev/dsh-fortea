@@ -38,7 +38,7 @@ test('an unreadable title never yields a confident gitea (#57)', async () => {
   const res = await detectFlavor({}, { client: client('17.0.0+gitea-1.22.0'), fetchImpl: throwing })
   assert.equal(res.data.flavor, 'unknown')
   assert.match(res.data.reason, /compatibility suffix/)
-  assert.match(text('gitea_flavor', res), /^Instance flavor: could not determine/)
+  assert.match(text('fortea_flavor', res), /^Instance flavor: could not determine/)
 })
 
 test('a plain version resolves without any probe (#57)', async () => {
@@ -70,8 +70,8 @@ test('probeWebTitle is safe without a baseUrl or fetch', async () => {
 
 // #56 — the formatter had no flavor branch, so a successful call rendered
 // "Unrecognised response" + clipped JSON.
-test('gitea_flavor renders flavor, version and notes (#56)', () => {
-  const out = text('gitea_flavor', {
+test('fortea_flavor renders flavor, version and notes (#56)', () => {
+  const out = text('fortea_flavor', {
     ok: true,
     data: {
       flavor: 'forgejo',
@@ -85,10 +85,10 @@ test('gitea_flavor renders flavor, version and notes (#56)', () => {
   assert.ok(!out.includes('Unrecognised response'))
 })
 
-test('gitea_flavor omits an empty version and explains unknown (#56)', () => {
-  const out = text('gitea_flavor', { ok: true, data: { flavor: 'gitea', version: '', notes: ['Full support for Gitea Actions.'] } })
+test('fortea_flavor omits an empty version and explains unknown (#56)', () => {
+  const out = text('fortea_flavor', { ok: true, data: { flavor: 'gitea', version: '', notes: ['Full support for Gitea Actions.'] } })
   assert.equal(out.split('\n')[0], 'Flavor: gitea')
-  const unknown = text('gitea_flavor', { ok: true, data: { flavor: 'unknown', version: '', notes: ['Could not detect instance flavor.'] } })
+  const unknown = text('fortea_flavor', { ok: true, data: { flavor: 'unknown', version: '', notes: ['Could not detect instance flavor.'] } })
   assert.match(unknown, /^Instance flavor: could not determine/)
   assert.ok(!unknown.includes('Unrecognised response'))
 })

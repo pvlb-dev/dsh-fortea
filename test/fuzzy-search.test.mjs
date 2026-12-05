@@ -68,14 +68,14 @@ test('the dispatcher description drops the 96-line catalog (#77)', () => {
 })
 
 test('the surface\'s own tool names are diagnosed, not matched (#79)', () => {
-  const reserved = ['gitea', 'gitea_help']
+  const reserved = ['fortea', 'fortea_help']
   for (const name of reserved) {
     const resolution = resolveQuery(TOOL_DEFS, name, { reserved })
     assert.equal(resolution.kind, 'reserved', name)
     assert.equal(resolution.name, name)
   }
   // Reserved names are only reserved for the surface that owns them.
-  const asText = resolveQuery(TOOL_DEFS, 'gitea_help')
+  const asText = resolveQuery(TOOL_DEFS, 'fortea_help')
   assert.notEqual(asText.kind, 'confident')
 })
 
@@ -85,22 +85,30 @@ test('a generic word alone is not confidence (#79)', () => {
   }
   // ...but a generic word next to a real one still resolves.
   assert.equal(resolveQuery(TOOL_DEFS, 'gitea whoami').kind, 'confident')
-  assert.equal(resolveQuery(TOOL_DEFS, 'gitea whoami').def.name, 'gitea_whoami')
+  assert.equal(resolveQuery(TOOL_DEFS, 'gitea whoami').def.name, 'fortea_whoami')
+})
+
+test('the pre-0.10 `gitea_*` names still resolve (migration window)', () => {
+  const legacy = resolveQuery(TOOL_DEFS, 'gitea_pr_merge')
+  assert.equal(legacy.kind, 'exact')
+  assert.equal(legacy.def.name, 'fortea_pr_merge')
+  const viaHelp = resolveQuery(TOOL_DEFS, 'gitea_issue_list')
+  assert.equal(viaHelp.def.name, 'fortea_issue_list')
 })
 
 test('exact operation names still resolve first', () => {
-  const resolution = resolveQuery(TOOL_DEFS, 'gitea_pr_get')
+  const resolution = resolveQuery(TOOL_DEFS, 'fortea_pr_get')
   assert.equal(resolution.kind, 'exact')
-  assert.equal(resolution.def.name, 'gitea_pr_get')
+  assert.equal(resolution.def.name, 'fortea_pr_get')
 })
 
 test('free text resolves to one operation', () => {
   const cases = [
-    ['close issue 42 in acme/web', 'gitea_issue_close'],
-    ['list open pull requests', 'gitea_pr_list'],
-    ['is PR 9 mergeable', 'gitea_pr_merge_status'],
-    ['why did CI fail', 'gitea_ci_logs_analyze'],
-    ['show README.md', 'gitea_repo_contents'],
+    ['close issue 42 in acme/web', 'fortea_issue_close'],
+    ['list open pull requests', 'fortea_pr_list'],
+    ['is PR 9 mergeable', 'fortea_pr_merge_status'],
+    ['why did CI fail', 'fortea_ci_logs_analyze'],
+    ['show README.md', 'fortea_repo_contents'],
   ]
   for (const [ask, expected] of cases) {
     const resolution = resolveQuery(TOOL_DEFS, ask)
@@ -113,9 +121,9 @@ test('ambiguous asks return candidates instead of a guess', () => {
   const resolution = resolveQuery(TOOL_DEFS, 'merge')
   assert.notEqual(resolution.kind, 'confident')
   const names = resolution.ranked.map(({ def }) => def.name)
-  assert.ok(names.includes('gitea_pr_merge'), `candidates: ${names.join(', ')}`)
+  assert.ok(names.includes('fortea_pr_merge'), `candidates: ${names.join(', ')}`)
   const list = candidateList(resolution.ranked)
-  assert.match(list, /gitea_pr_merge \(/)
+  assert.match(list, /fortea_pr_merge \(/)
 })
 
 test('unrelated asks do not resolve confidently', () => {
@@ -136,11 +144,11 @@ test('ranking is deterministic and capped', () => {
   const second = rankOperations(TOOL_DEFS, 'list pull requests', { limit: 4 })
   assert.deepEqual(first.map((row) => row.def.name), second.map((row) => row.def.name))
   assert.equal(first.length, 4)
-  assert.equal(first[0].def.name, 'gitea_pr_list')
+  assert.equal(first[0].def.name, 'fortea_pr_list')
 })
 
 test('summaries stay short enough for a candidate list', () => {
-  const def = TOOL_DEFS.find((entry) => entry.name === 'gitea_pr_merge')
+  const def = TOOL_DEFS.find((entry) => entry.name === 'fortea_pr_merge')
   const summary = summarizeDef(def)
   assert.ok(summary.length <= 65)
   assert.ok(!summary.includes('\n'))
@@ -176,27 +184,27 @@ test('golden set: dev and holdout recall stay high (#77)', () => {
 })
 
 bootTest('the dispatcher ships the short search description (#77)', () => {
-  const definition = boot({ preset: 'dispatcher' }).find((def) => def.name === 'gitea')
+  const definition = boot({ preset: 'dispatcher' }).find((def) => def.name === 'fortea')
   assert.ok(definition, 'the dispatcher registers')
   assert.ok(Buffer.byteLength(definition.description) < 1024, `description ${Buffer.byteLength(definition.description)} B`)
-  assert.ok(!definition.description.includes('gitea_issue_list — '))
+  assert.ok(!definition.description.includes('fortea_issue_list — '))
   assert.match(definition.description, /own words/)
 })
 
 bootTest('the dispatcher refuses a tool name as an operation (#79)', async () => {
-  const definition = boot({ preset: 'dispatcher' }).find((def) => def.name === 'gitea')
+  const definition = boot({ preset: 'dispatcher' }).find((def) => def.name === 'fortea')
   assert.ok(definition)
-  const help = await definition.execute({ operation: 'gitea_help' }, {})
+  const help = await definition.execute({ operation: 'fortea_help' }, {})
   assert.equal(help.ok, false)
   assert.match(help.error, /is a tool, not an operation/)
-  assert.match(help.error, /gitea_help \{ operation: "<exact name>" \}/)
-  const self = await definition.execute({ operation: 'gitea' }, {})
+  assert.match(help.error, /fortea_help \{ operation: "<exact name>" \}/)
+  const self = await definition.execute({ operation: 'fortea' }, {})
   assert.equal(self.ok, false)
-  assert.match(self.error, /gitea \{ operation: "<what to do>"/)
+  assert.match(self.error, /fortea \{ operation: "<what to do>"/)
 })
 
 bootTest('the render resolves a free-text operation for the formatter (#77)', () => {
-  const definition = boot({ preset: 'dispatcher' }).find((def) => def.name === 'gitea')
+  const definition = boot({ preset: 'dispatcher' }).find((def) => def.name === 'fortea')
   assert.ok(definition)
   const out = definition.output.render(
     { operation: 'reply on pull request 64', args: { number: 64, body: 'hi' } },

@@ -45,7 +45,7 @@ test('listWikiPages maps an empty-wiki 404 to a successful empty list (#9)', asy
   assert.equal(res.status, 404)
   assert.deepEqual(res.data, [])
   assert.match(seenUrl, /\/api\/v1\/repos\/ml-lab\/tardits\/wiki\/pages$/)
-  assert.equal(text('gitea_wiki', res), 'No wiki pages.')
+  assert.equal(text('fortea_wiki', res), 'No wiki pages.')
 })
 
 test('listWikiPages still fails on 401/403/5xx (#9 acceptance)', async () => {
@@ -64,7 +64,7 @@ test('listWikiPages returns pages unchanged for a non-empty wiki (#9 acceptance)
   const res = await client.listWikiPages('pvlb-infra', 't14-deeps')
   assert.equal(res.ok, true)
   assert.deepEqual(res.data, pages)
-  assert.match(text('gitea_wiki', res), /Home/)
+  assert.match(text('fortea_wiki', res), /Home/)
 })
 
 // #10 — create/update/delete were missing although Forgejo exposes the API.
@@ -127,7 +127,7 @@ test('wiki writes still fail on 401/403 (#10 acceptance)', async () => {
 })
 
 test('wiki list shows the canonical pageName slug (#10)', () => {
-  const out = text('gitea_wiki', {
+  const out = text('fortea_wiki', {
     ok: true,
     data: [
       { title: 'Probe-Page', sub_url: 'Probe-Page.-' },
@@ -149,7 +149,7 @@ function fakeClient(overrides = {}) {
 }
 
 const wikiCtx = (client) => ({ client, owner: 'acme', repo: 'docs' })
-const callWiki = (args, client = fakeClient()) => handleRepoTool('gitea_wiki', args, {}, wikiCtx(client))
+const callWiki = (args, client = fakeClient()) => handleRepoTool('fortea_wiki', args, {}, wikiCtx(client))
 
 test('wiki create requires a title and echoes the created page (#10)', async () => {
   const missing = await callWiki({ action: 'create', content: 'x' })
@@ -158,7 +158,7 @@ test('wiki create requires a title and echoes the created page (#10)', async () 
   const created = await callWiki({ action: 'create', title: 'Home', content: '# Hi' })
   assert.equal(created.ok, true)
   assert.equal(created.data.action, 'wiki_created')
-  assert.match(text('gitea_wiki', created), /^Wiki page created: Home/)
+  assert.match(text('fortea_wiki', created), /^Wiki page created: Home/)
 })
 
 test('wiki update requires content and echoes the update (#10)', async () => {
@@ -168,7 +168,7 @@ test('wiki update requires content and echoes the update (#10)', async () => {
   const updated = await callWiki({ action: 'update', pageName: 'Home', content: 'new body' })
   assert.equal(updated.ok, true)
   assert.equal(updated.data.action, 'wiki_updated')
-  assert.match(text('gitea_wiki', updated), /^Wiki page updated: Home/)
+  assert.match(text('fortea_wiki', updated), /^Wiki page updated: Home/)
 })
 
 test('wiki delete requires confirm: true (#10)', async () => {
@@ -178,7 +178,7 @@ test('wiki delete requires confirm: true (#10)', async () => {
   const deleted = await callWiki({ action: 'delete', pageName: 'Home', confirm: true })
   assert.equal(deleted.ok, true)
   assert.equal(deleted.data.deleted, true)
-  assert.equal(text('gitea_wiki', deleted), 'Wiki page deleted: Home')
+  assert.equal(text('fortea_wiki', deleted), 'Wiki page deleted: Home')
 })
 
 test('wiki writes surface API failures instead of succeeding silently (#10)', async () => {
@@ -203,7 +203,7 @@ test('wiki update keeps the current title when none is given (#55)', async () =>
   assert.equal(res.ok, true)
   assert.equal(seen.length, 1)
   assert.equal(seen[0].title, 'Smoke Test Drift', 'the PATCH body always carries a non-empty title')
-  assert.equal(text('gitea_wiki', res), 'Wiki page updated: Smoke Test Drift')
+  assert.equal(text('fortea_wiki', res), 'Wiki page updated: Smoke Test Drift')
 })
 
 test('wiki update still renames when a title is given (#55)', async () => {
@@ -241,7 +241,7 @@ test('wiki update on a missing page still surfaces the failure (#55)', async () 
   })
   const res = await callWiki({ action: 'update', pageName: 'Ghost', content: 'x' }, client)
   assert.equal(res.ok, false)
-  assert.match(text('gitea_wiki', res), /not found/)
+  assert.match(text('fortea_wiki', res), /not found/)
 })
 
 // #70 — Forgejo returns the page body base64-encoded in `content_base64`; the
@@ -268,7 +268,7 @@ test('wiki get decodes content_base64 into the markdown body (#70)', async () =>
   assert.equal(res.data.content_base64, undefined, 'the base64 blob is replaced, not echoed')
   assert.equal(res.data.contentBytes, Buffer.byteLength(body, 'utf8'))
   assert.equal(res.data.truncated, false)
-  const out = text('gitea_wiki', res)
+  const out = text('fortea_wiki', res)
   assert.match(out, /Wiki page: DSH Bootcamp/)
   assert.match(out, /Content: \d+ bytes/)
   assert.match(out, /# DSH Bootcamp/)
@@ -285,7 +285,7 @@ test('wiki get caps a huge body and says it was truncated (#70)', async () => {
   assert.equal(res.data.content.length, 20000)
   assert.equal(res.data.truncated, true)
   assert.equal(res.data.contentBytes, 25000)
-  assert.match(text('gitea_wiki', res), /\(truncated\)/)
+  assert.match(text('fortea_wiki', res), /\(truncated\)/)
 })
 
 test('wiki get keeps the metadata-only caveat when the instance omits the body (#70)', async () => {
@@ -293,7 +293,7 @@ test('wiki get keeps the metadata-only caveat when the instance omits the body (
     async getWikiPage() { return { ok: true, data: { title: 'Home', sub_url: 'Home' } } },
   })
   const res = await callWiki({ action: 'get', pageName: 'Home' }, client)
-  const out = text('gitea_wiki', res)
+  const out = text('fortea_wiki', res)
   assert.match(out, /not available from the REST API/)
   assert.doesNotMatch(out, /Content: \d+ bytes/)
 })

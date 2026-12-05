@@ -8,9 +8,9 @@ import { formatToolResult } from '../lib/handlers/formatters.js'
 const text = (name, value) => formatToolResult(name, value)[0].text
 const ok = (data) => ({ ok: true, data })
 
-// #23 — a merged PR is still a PR for gitea_pr_get.
+// #23 — a merged PR is still a PR for fortea_pr_get.
 test('pr_get renders title, state, branches, URL and body for a merged PR (#23)', () => {
-  const out = text('gitea_pr_get', ok({
+  const out = text('fortea_pr_get', ok({
     number: 18,
     title: 'fix(labels): default bootstrap to the house taxonomy',
     state: 'closed',
@@ -30,7 +30,7 @@ test('pr_get renders title, state, branches, URL and body for a merged PR (#23)'
 })
 
 test('pr_get keeps the open-PR rendering (#23)', () => {
-  const out = text('gitea_pr_get', ok({ number: 19, title: 'open', state: 'open', head: { ref: 'a' }, base: { ref: 'master' } }))
+  const out = text('fortea_pr_get', ok({ number: 19, title: 'open', state: 'open', head: { ref: 'a' }, base: { ref: 'master' } }))
   assert.match(out, /^#19 "open" \[open\]$/m)
   assert.match(out, /a → master/)
 })
@@ -52,7 +52,7 @@ test('merge readiness short-circuits for a merged PR (#38)', async () => {
   assert.equal(res.data.alreadyMerged, true)
   assert.equal(res.data.mergedAt, '2026-10-24T01:00:00Z')
   assert.deepEqual(res.data.checks, [])
-  const out = text('gitea_merge_readiness', res)
+  const out = text('fortea_merge_readiness', res)
   assert.match(out, /^PR #18 is already merged at 2026-10-24T01:00:00Z; no merge needed\./)
   assert.doesNotMatch(out, /NOT ready/)
 })
@@ -62,7 +62,7 @@ test('auto_merge never merges an already-merged PR (#38)', async () => {
   assert.equal(res.ok, true)
   assert.equal(res.data.merged, true)
   assert.equal(res.data.alreadyMerged, true)
-  assert.match(text('gitea_auto_merge', res), /is already merged/)
+  assert.match(text('fortea_auto_merge', res), /is already merged/)
 })
 
 // #24 — no confirm + clean is a dry run, not "Applied".
@@ -77,7 +77,7 @@ test('conflict resolve without confirm reports a dry-run no-op (#24)', async () 
   assert.equal(res.data.clean, true)
   assert.equal(res.data.applied, false)
   assert.equal(res.data.dryRun, true)
-  assert.match(text('gitea_pr_conflict_resolve', res), /^Conflict Resolution \(dry-run\): no conflicts to resolve; nothing to apply\.$/)
+  assert.match(text('fortea_pr_conflict_resolve', res), /^Conflict Resolution \(dry-run\): no conflicts to resolve; nothing to apply\.$/)
 })
 
 // #37 — unresolved refs are errors, never zero-conflict success.
@@ -111,5 +111,5 @@ test('conflict analyze reports a genuinely clean pair as Clean (#37)', async () 
   assert.equal(res.ok, true)
   assert.equal(res.data.clean, true)
   assert.equal(res.data.conflictsCount, 0)
-  assert.match(text('gitea_conflict_analyze', res), /^Conflict Analysis: Clean\./)
+  assert.match(text('fortea_conflict_analyze', res), /^Conflict Analysis: Clean\./)
 })

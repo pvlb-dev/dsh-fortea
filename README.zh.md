@@ -127,7 +127,7 @@ dsh plugin --profile web add https://git.pvlb.dev/api/packages/dsh-plugins/npm/d
    Configure** —— 设置 `baseUrl`，例如 `https://git.example.com`。
 2. **Token。** 在 Forgejo/Gitea 中打开 **Settings → Applications → Generate
    token**，勾选 repository、issue 和 pull-request 范围（`read:user` 覆盖
-   `gitea_whoami`）。然后把密钥存进 DSH 凭据，名称用表单期望的名字 ——
+   `fortea_whoami`）。然后把密钥存进 DSH 凭据，名称用表单期望的名字 ——
    默认是 `GITEA_TOKEN`，除非你改过 `tokenEnv`。
 
    凭据存储是隐藏文件 `~/.dsh/.credentials.yaml`；顶层是 `version: 1`，
@@ -186,13 +186,13 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
 - 保存不同的工具面会立即重新注册工具（无需重启）。`preset: none` 用于不应
   让 agent 看到 Gitea 工具的工作区。
 - `dispatcher` 在 0.8.6–0.8.8 是可选预设，**自 0.8.9 起成为默认**。两个元
-  工具，`gitea { operation, args }` 和 `gitea_help { operation }`（以工具结果
+  工具，`fortea { operation, args }` 和 `fortea_help { operation }`（以工具结果
   返回某个操作的 JSON Schema）。注册表是**稳定**的 —— 不做动态注册 —— 因此
   请求前缀可缓存，同时每个操作仍然可达；`preset: full` 一行即可换回类型化
   工具面。**描述里没有操作目录**：`operation` 是自由文本，由关键字匹配器
   解析为一个操作（精确的操作名仍然优先），有歧义时返回最接近的名字而不是
-  猜测；`gitea_help` 给出该操作的 JSON Schema。描述本身 690 B，远低于 1 KB。
-  它仍然说明这些名字是**操作，不是工具**，因为直接调用 `gitea_issue_list`
+  猜测；`fortea_help` 给出该操作的 JSON Schema。描述本身 690 B，远低于 1 KB。
+  它仍然说明这些名字是**操作，不是工具**，因为直接调用 `fortea_issue_list`
   只会在 harness 层失败（#67）。已经
   保存过预设的配置会保留自己的值，所以这个默认值只影响从未选择过预设的安装。
   代价是实测的，不是理论值：在五个真实分诊任务上（2026-10），每一步花费
@@ -207,7 +207,7 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
 - **设置 → Gitea** 存在并列出字段；**Plugins** 里 `dsh-fortea` 带一个
   **Configure** 页面。`plugin_manager action=list_bundles` 会显示该行以及是否
   启用。
-- 让 agent 运行 **`gitea_whoami`**。它返回 token 背后的 Forgejo 用户，一次
+- 让 agent 运行 **`fortea_whoami`**。它返回 token 背后的 Forgejo 用户，一次
   调用就证明了 `baseUrl`、凭据和 token 范围都正确。
 - 在 git 工作区打开一个会话：会话头部会出现 **Git 徽标**。
 
@@ -230,8 +230,8 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
 `defaultOwner`/`defaultRepo`，然后是会话的 git origin），每个工具还接受
 `instance` 选择器以支持多实例。破坏性工具需要 `confirm: true`，风险较高的
 助手先试运行，因此 agent 在写入前可以先预览：不会误合并、误删或误推送。
-37 个别名是旧的单动作名称（`gitea_ci_status`、`gitea_label_list`、
-`gitea_release_create` 等）；每个都映射到一个规范工具加一个默认动作，所以
+37 个别名是旧的单动作名称（`fortea_ci_status`、`fortea_label_list`、
+`fortea_release_create` 等）；每个都映射到一个规范工具加一个默认动作，所以
 现有 prompt 和脚本继续可用。
 
 | 领域 | 工具数 | 覆盖内容 |
@@ -247,183 +247,183 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
 
 *完整的规划工具面：提交、分诊，让 backlog 保持诚实。*
 
-- **`gitea_issue_list`** —— 按状态列 issue，分页显式，并支持该端点的 `sort`
+- **`fortea_issue_list`** —— 按状态列 issue，分页显式，并支持该端点的 `sort`
   枚举（默认 `latest`，还有 `recentupdate`、`mostcomment`、`nearduedate` 等）；
   没有静默的行数上限。
-- **`gitea_issue_get`** —— 单个 issue，可选带评论。
-- **`gitea_issue_create`** —— 一次调用设置标题、正文、标签（名称或数字 id）、
+- **`fortea_issue_get`** —— 单个 issue，可选带评论。
+- **`fortea_issue_create`** —— 一次调用设置标题、正文、标签（名称或数字 id）、
   assignee 和里程碑。
-- **`gitea_issue_update`** —— 修改标题、正文或状态。
-- **`gitea_issue_close`** —— 一步关闭 issue。
-- **`gitea_issue_comment`** —— 添加评论。
-- **`gitea_issue_comments`** —— 列出评论，每条标记 `mine: true/false`。
-- **`gitea_issue_comment_delete`** —— 删除自己的评论；除非
+- **`fortea_issue_update`** —— 修改标题、正文或状态。
+- **`fortea_issue_close`** —— 一步关闭 issue。
+- **`fortea_issue_comment`** —— 添加评论。
+- **`fortea_issue_comments`** —— 列出评论，每条标记 `mine: true/false`。
+- **`fortea_issue_comment_delete`** —— 删除自己的评论；除非
   `confirm: true`，否则试运行。
-- **`gitea_issue_search`** —— 实例级搜索，可按仓库、状态、类型或标签过滤。
-- **`gitea_issue_set_assignee`** —— 把 issue 交给某个 login。
-- **`gitea_issue_timeline`** —— 按时间顺序列出评论、事件和状态变更。
-- **`gitea_issue_lint`** —— 预检 problem、impact、priority、DoD、boundaries、
+- **`fortea_issue_search`** —— 实例级搜索，可按仓库、状态、类型或标签过滤。
+- **`fortea_issue_set_assignee`** —— 把 issue 交给某个 login。
+- **`fortea_issue_timeline`** —— 按时间顺序列出评论、事件和状态变更。
+- **`fortea_issue_lint`** —— 预检 problem、impact、priority、DoD、boundaries、
   dependencies 和 verification 段落；仅作建议。
-- **`gitea_issue_duplicates`** —— 提交前按标题/正文相似度排序可能的重复项。
-- **`gitea_batch_issue_ops`** —— 批量设置多个 issue 的标签、assignee 或
+- **`fortea_issue_duplicates`** —— 提交前按标题/正文相似度排序可能的重复项。
+- **`fortea_batch_issue_ops`** —— 批量设置多个 issue 的标签、assignee 或
   里程碑；除非确认，否则试运行。
-- **`gitea_issue_templates`** —— 列出并校验 Gitea YAML issue 表单（插件自带
+- **`fortea_issue_templates`** —— 列出并校验 Gitea YAML issue 表单（插件自带
   一套；也可以指向其他目录）。
-- **`gitea_issue_flow`** —— 为一个 issue 规划分支名和工作树路径，或从 head
+- **`fortea_issue_flow`** —— 为一个 issue 规划分支名和工作树路径，或从 head
   分支打开 PR。
-- **`gitea_issue_to_pr`** —— 执行 issue → 分支 → 工作树 → PR 周期，工作树
+- **`fortea_issue_to_pr`** —— 执行 issue → 分支 → 工作树 → PR 周期，工作树
   创建和 PR 创建由 flag 控制。
-- **`gitea_labels`** —— 列出、创建、删除、在 issue 上设置或添加；列表会显示
+- **`fortea_labels`** —— 列出、创建、删除、在 issue 上设置或添加；列表会显示
   其他操作需要的数字 id。
-- **`gitea_label_bootstrap`** —— 幂等同步 pvlb.dev 内部标签集（或旧的
+- **`fortea_label_bootstrap`** —— 幂等同步 pvlb.dev 内部标签集（或旧的
   “upstream” 分类）；除非应用，否则试运行，且从不删除外部标签。
-- **`gitea_label_auto`** —— 预览 issue 标签所隐含的工作流动作；只读。
-- **`gitea_milestones`** —— 列出、创建、更新和删除里程碑，包括截止日期；
+- **`fortea_label_auto`** —— 预览 issue 标签所隐含的工作流动作；只读。
+- **`fortea_milestones`** —— 列出、创建、更新和删除里程碑，包括截止日期；
   创建/更新以文字回答（`Milestone #4 "0.9.0" created (open)`），列表每个
   里程碑一行。
-- **`gitea_reactions`** —— 列出、添加或删除 issue 与评论上的 emoji reaction。
+- **`fortea_reactions`** —— 列出、添加或删除 issue 与评论上的 emoji reaction。
 
 ### 评审与合并：Pull Request、评审与门禁 —— 27 个工具
 
 *从“这个 PR 做了什么”到合并、rebase 后的分支 —— 带着自主 agent 所需的安全
 护栏。*
 
-- **`gitea_pr_list`** —— open、closed 或全部 PR。
-- **`gitea_pr_get`** —— 按编号取一个 PR，包含合并状态。
-- **`gitea_pr_create`** —— 从 head 到 base 打开 PR。
-- **`gitea_pr_comment`** —— 在 PR 上发会话评论。
-- **`gitea_pr_diff`** —— unified diff，或文件级 `+/-` 统计。
-- **`gitea_pr_files`** —— 变更文件列表，支持分页。
-- **`gitea_pr_line_comment`** —— 行内 diff 评论，可选建议块，一键提交。
-- **`gitea_pr_reviews`** —— PR 的评审历史。
-- **`gitea_pr_submit_review`** —— 提交 `APPROVED`、`REQUEST_CHANGES` 或
+- **`fortea_pr_list`** —— open、closed 或全部 PR。
+- **`fortea_pr_get`** —— 按编号取一个 PR，包含合并状态。
+- **`fortea_pr_create`** —— 从 head 到 base 打开 PR。
+- **`fortea_pr_comment`** —— 在 PR 上发会话评论。
+- **`fortea_pr_diff`** —— unified diff，或文件级 `+/-` 统计。
+- **`fortea_pr_files`** —— 变更文件列表，支持分页。
+- **`fortea_pr_line_comment`** —— 行内 diff 评论，可选建议块，一键提交。
+- **`fortea_pr_reviews`** —— PR 的评审历史。
+- **`fortea_pr_submit_review`** —— 提交 `APPROVED`、`REQUEST_CHANGES` 或
   `COMMENT`。
-- **`gitea_pr_review`** —— 混合规则评审：区域、测试、迁移、合并状态、结论和
+- **`fortea_pr_review`** —— 混合规则评审：区域、测试、迁移、合并状态、结论和
   待解决问题；只读。
-- **`gitea_ai_review`** —— 对 diff 的自动检查（密钥、路径穿越、
+- **`fortea_ai_review`** —— 对 diff 的自动检查（密钥、路径穿越、
   conventional commits），给出结构化发现，可选发到 PR。
-- **`gitea_review_inbox`** —— 分诊：待我评审、我的待评审、可合并。
-- **`gitea_review_escalate`** —— 找出等待超过 N 天无人评审的高优先级 PR，
+- **`fortea_review_inbox`** —— 分诊：待我评审、我的待评审、可合并。
+- **`fortea_review_escalate`** —— 找出等待超过 N 天无人评审的高优先级 PR，
   可选催评审人；默认试运行。
-- **`gitea_suggest_reviewers`** —— 基于 `CODEOWNERS` 和 git 贡献者历史推荐
+- **`fortea_suggest_reviewers`** —— 基于 `CODEOWNERS` 和 git 贡献者历史推荐
   评审人。
-- **`gitea_pr_merge_status`** —— 这个 PR 现在可合并吗？
-- **`gitea_merge_readiness`** —— 清单门禁：描述、冲突、批准、测试、迁移；
+- **`fortea_pr_merge_status`** —— 这个 PR 现在可合并吗？
+- **`fortea_merge_readiness`** —— 清单门禁：描述、冲突、批准、测试、迁移；
   它从不合并。
-- **`gitea_pr_summary`** —— 单个 PR 的变更与风险摘要。
-- **`gitea_pr_impact`** —— 影响地图：文件、区域、正确溯源的 issue 引用、
+- **`fortea_pr_summary`** —— 单个 PR 的变更与风险摘要。
+- **`fortea_pr_impact`** —— 影响地图：文件、区域、正确溯源的 issue 引用、
   作者、状态。
-- **`gitea_auto_merge`** —— 只有整个门禁全绿才合并；需要
+- **`fortea_auto_merge`** —— 只有整个门禁全绿才合并；需要
   `confirm: true`。
-- **`gitea_pr_merge`** —— merge、rebase 或 squash；需要 `confirm: true`。
-- **`gitea_pr_rebase`** —— 把 PR 分支 rebase 到最新的 `main`；默认试运行。
-- **`gitea_pr_stack_status`** —— 堆叠 PR 依赖链和 rebase 就绪状态。
-- **`gitea_pr_stack_rebase`** —— 父 PR 合并后，把堆叠子 PR rebase 到更新后的
+- **`fortea_pr_merge`** —— merge、rebase 或 squash；需要 `confirm: true`。
+- **`fortea_pr_rebase`** —— 把 PR 分支 rebase 到最新的 `main`；默认试运行。
+- **`fortea_pr_stack_status`** —— 堆叠 PR 依赖链和 rebase 就绪状态。
+- **`fortea_pr_stack_rebase`** —— 父 PR 合并后，把堆叠子 PR rebase 到更新后的
   基线。
-- **`gitea_conflict_analyze`** —— 三方冲突分析，对每个 hunk 分类（imports、
+- **`fortea_conflict_analyze`** —— 三方冲突分析，对每个 hunk 分类（imports、
   依赖、格式化、注释、语义）并建议解决方案。
-- **`gitea_pr_conflict_resolve`** —— 应用逐文件解决方案并提交；默认试运行
+- **`fortea_pr_conflict_resolve`** —— 应用逐文件解决方案并提交；默认试运行
   预览。
-- **`gitea_pr_template_check`** —— 对照模板段落检查 PR 正文，以及风险清单
+- **`fortea_pr_template_check`** —— 对照模板段落检查 PR 正文，以及风险清单
   是否适用。
-- **`gitea_pr_policy`** —— 读取并校验 `.gitea/pr-policy.yml`，可选对照变更
+- **`fortea_pr_policy`** —— 读取并校验 `.gitea/pr-policy.yml`，可选对照变更
   文件列表。
 
 ### 仓库与历史：分支、tag、文件、搜索 —— 11 个工具
 
 *agent 在改代码之前需要看代码的一切。*
 
-- **`gitea_branches`** —— 列出、创建和删除分支。
-- **`gitea_tags`** —— 列出、创建和删除 tag。
-- **`gitea_repo_contents`** —— 解码后的文件正文（上限 20 KB，附下载链接）或
+- **`fortea_branches`** —— 列出、创建和删除分支。
+- **`fortea_tags`** —— 列出、创建和删除 tag。
+- **`fortea_repo_contents`** —— 解码后的文件正文（上限 20 KB，附下载链接）或
   目录列表；空路径列出根目录。
-- **`gitea_repo_commits`** —— 分支或 SHA 的提交，支持分页。
-- **`gitea_repo_compare`** —— 比较 `base...head`。
-- **`gitea_repo_search`** —— 在实例上搜索仓库。
-- **`gitea_code_search`** —— 在工作区执行真正的 `git grep`，因为 Gitea REST
+- **`fortea_repo_commits`** —— 分支或 SHA 的提交，支持分页。
+- **`fortea_repo_compare`** —— 比较 `base...head`。
+- **`fortea_repo_search`** —— 在实例上搜索仓库。
+- **`fortea_code_search`** —— 在工作区执行真正的 `git grep`，因为 Gitea REST
   API 没有服务端代码搜索。
-- **`gitea_repo_bootstrap`** —— 从安全模板搭建仓库（README、gitignore、CI、
+- **`fortea_repo_bootstrap`** —— 从安全模板搭建仓库（README、gitignore、CI、
   issue/PR 模板）；默认试运行。
-- **`gitea_repo_analytics`** —— open/closed issue 数、PR 指标和平均周期时间；
+- **`fortea_repo_analytics`** —— open/closed issue 数、PR 指标和平均周期时间；
   只读。
-- **`gitea_mirror_public`** —— 公开镜像计划（清理历史、推送步骤）；只读，
+- **`fortea_mirror_public`** —— 公开镜像计划（清理历史、推送步骤）；只读，
   从不推送。
-- **`gitea_mirror_sync_status`** —— 镜像延迟和同步状态，或用 `confirm: true`
+- **`fortea_mirror_sync_status`** —— 镜像延迟和同步状态，或用 `confirm: true`
   触发同步。
 
 ### 运维与治理 —— 17 个工具
 
 *让项目保持健康，而不只是当前分支。*
 
-- **`gitea_project_health`** —— open PR、open 与停滞 issue、停滞分支、API
+- **`fortea_project_health`** —— open PR、open 与停滞 issue、停滞分支、API
   错误。
-- **`gitea_triage_digest`** —— 每日摘要，附一个优先动作。
-- **`gitea_duty_report`** —— 值班快照，包括自 `lastCheckAt` 以来新增的 PR。
-- **`gitea_scheduled_checks`** —— 注册、列出并运行周期性只读检查（健康、
+- **`fortea_triage_digest`** —— 每日摘要，附一个优先动作。
+- **`fortea_duty_report`** —— 值班快照，包括自 `lastCheckAt` 以来新增的 PR。
+- **`fortea_scheduled_checks`** —— 注册、列出并运行周期性只读检查（健康、
   分诊、收件箱），附最近运行历史。
-- **`gitea_branch_protection_get`** —— 当前生效的保护规则。
-- **`gitea_branch_protection_set`** —— 要求评审/批准、阻止 force push、要求
+- **`fortea_branch_protection_get`** —— 当前生效的保护规则。
+- **`fortea_branch_protection_set`** —— 要求评审/批准、阻止 force push、要求
   状态检查；需要 `confirm: true`。
-- **`gitea_security_audit`** —— 一份只读报告汇总保护状态、force-push 策略和
+- **`fortea_security_audit`** —— 一份只读报告汇总保护状态、force-push 策略和
   评审要求。
-- **`gitea_deploy_keys`** —— 列出、添加和删除仓库 deploy key；需要
+- **`fortea_deploy_keys`** —— 列出、添加和删除仓库 deploy key；需要
   `confirm: true`。
-- **`gitea_webhooks`** —— 列出、创建和删除仓库 webhook（JSON、form 或
+- **`fortea_webhooks`** —— 列出、创建和删除仓库 webhook（JSON、form 或
   multipart 载荷，可选事件）。
-- **`gitea_webhook_sandbox`** —— 检查缓冲的入站 webhook、重放事件，或清空
+- **`fortea_webhook_sandbox`** —— 检查缓冲的入站 webhook、重放事件，或清空
   缓冲而不触碰 forge。
-- **`gitea_org`** —— 组织仓库、成员和团队，以及创建私有仓库。
-- **`gitea_wiki`** —— 列出、读取、创建、更新和删除 wiki 页面。`get` 返回
+- **`fortea_org`** —— 组织仓库、成员和团队，以及创建私有仓库。
+- **`fortea_wiki`** —— 列出、读取、创建、更新和删除 wiki 页面。`get` 返回
   元数据**和 markdown 正文**（Forgejo 以 base64 放在 `content_base64` 中，
   handler 会解码并把正文限制在 2 万字符以内），所以读取不再需要 clone 仓库。
-- **`gitea_notifications`** —— 已认证用户的通知列表。
-- **`gitea_notifications_mark_read`** —— 标记已读；需要 `confirm: true`。
-- **`gitea_user_search`** —— 在实例上查找用户。
-- **`gitea_whoami`** —— 配置的凭据属于哪个用户。
-- **`gitea_flavor`** —— Gitea 还是 Forgejo，从 `/version` 检测，并报告关键
+- **`fortea_notifications`** —— 已认证用户的通知列表。
+- **`fortea_notifications_mark_read`** —— 标记已读；需要 `confirm: true`。
+- **`fortea_user_search`** —— 在实例上查找用户。
+- **`fortea_whoami`** —— 配置的凭据属于哪个用户。
+- **`fortea_flavor`** —— Gitea 还是 Forgejo，从 `/version` 检测，并报告关键
   功能差异。
 
 ### 本地 git 与工作树 —— 7 个工具
 
 *连接对话工作目录与 forge 的桥梁。*
 
-- **`gitea_worktree_list`** —— 工作副本的工作树。
-- **`gitea_worktree_add`** —— 为已有或新分支创建工作树（写操作使用配置的
+- **`fortea_worktree_list`** —— 工作副本的工作树。
+- **`fortea_worktree_add`** —— 为已有或新分支创建工作树（写操作使用配置的
   git wrapper）。
-- **`gitea_worktree_use`** —— 把会话的 git 头部固定到某个工作树。
-- **`gitea_worktree_remove`** —— 删除工作树；需要 `confirm: true`。
-- **`gitea_worktree_gc`** —— 找出已合并或废弃的工作树并清理已确认的；在你
+- **`fortea_worktree_use`** —— 把会话的 git 头部固定到某个工作树。
+- **`fortea_worktree_remove`** —— 删除工作树；需要 `confirm: true`。
+- **`fortea_worktree_gc`** —— 找出已合并或废弃的工作树并清理已确认的；在你
   传入 `prune` 并确认前只试运行。
-- **`gitea_git_graph`** —— 带泳道、分支/tag ref 和每提交可选 CI 状态的拓扑
+- **`fortea_git_graph`** —— 带泳道、分支/tag ref 和每提交可选 CI 状态的拓扑
   提交图。
-- **`gitea_action_card`** —— 为 issue、PR 或分支生成 Generative-UI 操作
+- **`fortea_action_card`** —— 为 issue、PR 或分支生成 Generative-UI 操作
   卡片，按钮通过插件的 Hub 端点分发。
 
 ### 发布：release、CI 与包 —— 12 个工具
 
 *切出发布，然后证明它干净地发出去了。*
 
-- **`gitea_releases`** —— 列出、创建、更新和删除 release，外加 release-plan
+- **`fortea_releases`** —— 列出、创建、更新和删除 release，外加 release-plan
   和 release-notes 动作。
-- **`gitea_release_plan`** —— Conventional Commits 历史 → SemVer bump 和
+- **`fortea_release_plan`** —— Conventional Commits 历史 → SemVer bump 和
   结构化 changelog 草稿。
-- **`gitea_release_assistant`** —— 校验 semver、预览 notes，或运行发布前
+- **`fortea_release_assistant`** —— 校验 semver、预览 notes，或运行发布前
   检查。
-- **`gitea_ci`** —— CI 运行、单次运行、其 job、job 日志、重跑，以及
+- **`fortea_ci`** —— CI 运行、单次运行、其 job、job 日志、重跑，以及
   explain 动作；重跑需要 `confirm: true`。
-- **`gitea_ci_logs_analyze`** —— 从失败运行、job 或原始日志文本中提取根因行
+- **`fortea_ci_logs_analyze`** —— 从失败运行、job 或原始日志文本中提取根因行
   和修复建议。
-- **`gitea_packages_list`** —— 已发布包（npm、PyPI、OCI/Docker、generic），
+- **`fortea_packages_list`** —— 已发布包（npm、PyPI、OCI/Docker、generic），
   可按 owner、仓库或搜索词过滤。
-- **`gitea_package_get`** —— 单个包的版本和元数据。
-- **`gitea_package_delete`** —— 删除版本；需要 `confirm: true`。
-- **`gitea_package_config`** —— 可直接粘贴的客户端片段（`.npmrc`、
+- **`fortea_package_get`** —— 单个包的版本和元数据。
+- **`fortea_package_delete`** —— 删除版本；需要 `confirm: true`。
+- **`fortea_package_config`** —— 可直接粘贴的客户端片段（`.npmrc`、
   `pip.conf`、`docker login`）。
-- **`gitea_task_tracker_sync`** —— 与 DSH Task-Tracker 看板
+- **`fortea_task_tracker_sync`** —— 与 DSH Task-Tracker 看板
   （`dsh-drives.task-provision.v1`）导出、转换和同步 issue 卡片。
-- **`gitea_memory_brain_sync`** —— 把 release、已合并 PR 和决策索引为
+- **`fortea_memory_brain_sync`** —— 把 release、已合并 PR 和决策索引为
   Memory Brain fact。
-- **`gitea_incident_report`** —— 把崩溃日志或告警转成基于 `incident.yaml`
+- **`fortea_incident_report`** —— 把崩溃日志或告警转成基于 `incident.yaml`
   的、已清理的事故 issue；可试运行预览。
 
 ## 工具之外
@@ -624,10 +624,10 @@ npm stage approve <stage-id>
 
 版本管理：
 
-- 当前 fork 版本 `0.9.0`，tag `v0.9.0`；更早的构建使用
+- 当前 fork 版本 `0.10.0`，tag `v0.10.0`；更早的构建使用
   `<upstream base>-dsh.<n>`（例如 `0.7.40-dsh.7`），hotfix 可以使用
-  `0.9.0-dsh.<n>`。服务器上每个生效状态都要打 tag。
-- 回滚：`git checkout v0.9.0`，把 bundle 关掉再打开，硬刷新。
+  `0.10.0-dsh.<n>`。服务器上每个生效状态都要打 tag。
+- 回滚：`git checkout v0.10.0`，把 bundle 关掉再打开，硬刷新。
 - `CHANGELOG.md` 每个 release 加一条 fork 条目；上游条目保持不动。
 - 让 `peerDependencies` 中的 DSH 范围跟上 Harness 预发布线（当前包含
   `>=0.1.7-rc.2 <0.2.0-0`、`>=0.2.0-rc.1 <0.3.0-0` 和

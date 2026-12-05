@@ -38,7 +38,7 @@ const text = (name, value) => formatToolResult(name, value)[0].text
 
 // #3 — the formatter returned data.path instead of the file body.
 test('repo contents renders the decoded body plus both links (#3)', () => {
-  const out = text('gitea_repo_contents', ok({
+  const out = text('fortea_repo_contents', ok({
     path: 'AGENTS.md',
     encoding: 'base64',
     size: 24,
@@ -54,7 +54,7 @@ test('repo contents renders the decoded body plus both links (#3)', () => {
 })
 
 test('repo contents decodes unicode correctly (#3)', () => {
-  const out = text('gitea_repo_contents', ok({
+  const out = text('fortea_repo_contents', ok({
     path: 'README.md',
     encoding: 'base64',
     content: Buffer.from('héllo — 世界\n', 'utf8').toString('base64'),
@@ -64,7 +64,7 @@ test('repo contents decodes unicode correctly (#3)', () => {
 
 test('repo contents truncates a large file visibly (#3 acceptance)', () => {
   const body = 'a'.repeat(25_000)
-  const out = text('gitea_repo_contents', ok({
+  const out = text('fortea_repo_contents', ok({
     path: 'big.txt',
     encoding: 'base64',
     content: Buffer.from(body, 'utf8').toString('base64'),
@@ -77,9 +77,9 @@ test('repo contents truncates a large file visibly (#3 acceptance)', () => {
 })
 
 test('repo contents distinguishes empty files and missing content (#3)', () => {
-  const empty = text('gitea_repo_contents', ok({ path: 'empty.txt', encoding: 'base64', content: '' }))
+  const empty = text('fortea_repo_contents', ok({ path: 'empty.txt', encoding: 'base64', content: '' }))
   assert.match(empty, /\(empty file\)/)
-  const missing = text('gitea_repo_contents', ok({ path: 'submodule', size: 0 }))
+  const missing = text('fortea_repo_contents', ok({ path: 'submodule', size: 0 }))
   assert.match(missing, /no content returned by the API/)
 })
 
@@ -95,7 +95,7 @@ test('repo contents root path requests /contents and renders the listing (#3)', 
   const res = await client.getContents('acme', 'docs', '')
   assert.equal(res.ok, true)
   assert.match(seenUrl, /\/api\/v1\/repos\/acme\/docs\/contents$/)
-  const out = text('gitea_repo_contents', res)
+  const out = text('fortea_repo_contents', res)
   assert.match(out, /^AGENTS\.md$/m)
   assert.match(out, /^lib$/m)
 })
@@ -117,8 +117,8 @@ test('repo contents still encodes file paths and rejects traversal (#3)', async 
 // #81 — the root was reachable only through a magic `path`, and the schema
 // demanded one anyway.
 test('the schema no longer requires a path for the root (#81)', () => {
-  const def = TOOL_DEFS.find((d) => d.name === 'gitea_repo_contents')
-  assert.ok(def, 'gitea_repo_contents is a tool')
+  const def = TOOL_DEFS.find((d) => d.name === 'fortea_repo_contents')
+  assert.ok(def, 'fortea_repo_contents is a tool')
   assert.notEqual(def.parameters.path.required, true)
   assert.match(def.parameters.path.description, /repository root/)
 })
@@ -141,7 +141,7 @@ test('the handler forwards an absent path as the root (#81)', async () => {
     owner: 'acme',
     repo: 'docs',
   }
-  const res = await handleRepoTool('gitea_repo_contents', {}, {}, ctx)
+  const res = await handleRepoTool('fortea_repo_contents', {}, {}, ctx)
   assert.equal(res.ok, true)
   assert.equal(seen, undefined)
 })
@@ -153,18 +153,18 @@ test('a 404 says what was not found instead of leaking GetContentsOrList (#78)',
     owner: 'ml-lab',
     repo: 'llama.cpp',
   }
-  const res = await handleRepoTool('gitea_repo_contents', { path: 'docs/nope.md', ref: 'main' }, {}, ctx)
+  const res = await handleRepoTool('fortea_repo_contents', { path: 'docs/nope.md', ref: 'main' }, {}, ctx)
   assert.equal(res.ok, false)
   assert.match(res.error, /^not found: path "docs\/nope\.md" in ml-lab\/llama\.cpp at ref "main"/)
   assert.doesNotMatch(res.error, /GetContentsOrList/)
 
-  const root = await handleRepoTool('gitea_repo_contents', {}, {}, ctx)
+  const root = await handleRepoTool('fortea_repo_contents', {}, {}, ctx)
   assert.match(root.error, /^not found: the repository root in ml-lab\/llama\.cpp/)
 })
 
 // #78 — repo search rows must be addressable.
 test('repo search renders owner/repo, the private flag and the URL (#78)', () => {
-  const out = formatToolResult('gitea_repo_search', wrap({
+  const out = formatToolResult('fortea_repo_search', wrap({
     ok: true,
     data: [{ full_name: 'ml-lab/llama.cpp', name: 'llama.cpp', private: true, html_url: 'https://git.example/ml-lab/llama.cpp' }],
   }))[0].text

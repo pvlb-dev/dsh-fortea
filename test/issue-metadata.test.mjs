@@ -8,7 +8,7 @@ const text = (name, data) => formatToolResult(name, { ok: true, data }).map((par
 const label = (name, id = 1) => ({ id, name, color: 'ff0000' })
 
 test('issue_get renders labels, assignee and milestone (#52)', () => {
-  const out = text('gitea_issue_get', {
+  const out = text('fortea_issue_get', {
     number: 4,
     title: 'docs: document the inbox preset',
     state: 'open',
@@ -23,7 +23,7 @@ test('issue_get renders labels, assignee and milestone (#52)', () => {
 })
 
 test('issue_get omits the metadata line when nothing is set (#52)', () => {
-  const out = text('gitea_issue_get', { number: 7, title: 'bare', state: 'open', labels: [], assignee: null, milestone: null, body: 'x' })
+  const out = text('fortea_issue_get', { number: 7, title: 'bare', state: 'open', labels: [], assignee: null, milestone: null, body: 'x' })
   const lines = out.split('\n')
   assert.equal(lines[0], '#7 "bare" [open]')
   assert.equal(lines[1], '') // blank before the description, no stray separators
@@ -33,7 +33,7 @@ test('issue_get omits the metadata line when nothing is set (#52)', () => {
 })
 
 test('issue_get handles string labels, assignee arrays and a bare milestone', () => {
-  const out = text('gitea_issue_get', {
+  const out = text('fortea_issue_get', {
     number: 8,
     state: 'closed',
     labels: ['type/bug', 'area/dsh'],
@@ -44,7 +44,7 @@ test('issue_get handles string labels, assignee arrays and a bare milestone', ()
 })
 
 test('issue_list rows carry label names and the assignee (#52)', () => {
-  const out = text('gitea_issue_list', [
+  const out = text('fortea_issue_list', [
     { number: 8, title: 'Submit the plugin listing', state: 'open', labels: [label('type/task'), label('needs-operator')], assignee: { login: 'dsh' } },
     { number: 5, title: 'verify the install path', state: 'open', labels: [], assignee: null },
   ])
@@ -55,12 +55,12 @@ test('issue_list rows carry label names and the assignee (#52)', () => {
 })
 
 test('issue_search rows use the same row format', () => {
-  const out = text('gitea_issue_search', [
+  const out = text('fortea_issue_search', [
     { number: 4, title: 'docs', state: 'open', labels: [label('area/dsh')] },
   ])
   assert.equal(out, '#4 docs [area/dsh]')
 })
 
 test('empty issue lists still answer per-tool (#5 behaviour preserved)', () => {
-  assert.equal(text('gitea_issue_list', []), 'No issues.')
+  assert.equal(text('fortea_issue_list', []), 'No issues.')
 })

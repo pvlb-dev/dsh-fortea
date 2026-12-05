@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.10.0] - 2026-12-05
+
+### The tool surface is `fortea_*`
+
+- Every operation moved from `gitea_*` to `fortea_*` — `fortea_issue_create`,
+  `fortea_pr_merge`, `fortea_whoami`, … — the 37 compatibility aliases follow,
+  and the two-tool default surface is **`fortea` + `fortea_help`**. The name is
+  the plugin's (FORgejo + giTEA), not the platform's, and matches the package.
+- **Migration window:** the dispatcher still accepts a full `gitea_*` operation
+  name and translates it to `fortea_*`, so a saved prompt keeps working. The
+  typed surface (`preset: full`) registers only the new names.
+- Unchanged: plugin id `dsh-gitea`, the `/dsh-gitea/*` HTTP namespace, the
+  webhook path, saved configuration, the `GITEA_TOKEN` credential reference.
+- The matcher strips the new prefix and no longer counts a tool name mentioned
+  inside a description as evidence; `fortea` joined the words that cannot
+  create confidence on their own.
+- Breaking for anything that names a tool explicitly (prompts, scripts, saved
+  workflows): change `gitea_*` to `fortea_*`, or rely on the dispatcher's
+  translation when the call goes through `fortea { operation }`.
+
 ## [0.9.0] - 2026-12-05
 
 ### Renamed to `dsh-fortea`

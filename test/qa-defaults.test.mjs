@@ -14,7 +14,7 @@ const ok = (data) => ({ ok: true, data })
 
 // #19 — "unprotected" must not be read as a pulls failure.
 test('project health keeps the PR count when only the security check failed (#19)', () => {
-  const out = text('gitea_project_health', ok({
+  const out = text('fortea_project_health', ok({
     openIssues: 0,
     openPRs: 0,
     errors: ['security: default branch "master" is unprotected'],
@@ -25,7 +25,7 @@ test('project health keeps the PR count when only the security check failed (#19
 })
 
 test('project health still marks a real pulls failure as unknown (#19)', () => {
-  const out = text('gitea_project_health', ok({
+  const out = text('fortea_project_health', ok({
     openIssues: 3,
     openPRs: 0,
     errors: ['pulls: HTTP 500'],
@@ -94,7 +94,7 @@ function webhookHarness() {
 
 test('webhook create defaults config.content_type to json (#21)', async () => {
   const { calls, ctx } = webhookHarness()
-  const res = await handleRepoTool('gitea_webhooks', { action: 'create', url: 'https://example.invalid/h', events: ['push'] }, {}, ctx)
+  const res = await handleRepoTool('fortea_webhooks', { action: 'create', url: 'https://example.invalid/h', events: ['push'] }, {}, ctx)
   assert.equal(res.ok, true)
   assert.equal(calls[0].body.config.content_type, 'json')
   assert.equal(calls[0].body.config.url, 'https://example.invalid/h')
@@ -102,25 +102,25 @@ test('webhook create defaults config.content_type to json (#21)', async () => {
 
 test('webhook create accepts an explicit content_type and rejects an invalid one (#21)', async () => {
   const { calls, ctx } = webhookHarness()
-  const res = await handleRepoTool('gitea_webhooks', { action: 'create', url: 'https://example.invalid/h', content_type: 'multipart' }, {}, ctx)
+  const res = await handleRepoTool('fortea_webhooks', { action: 'create', url: 'https://example.invalid/h', content_type: 'multipart' }, {}, ctx)
   assert.equal(res.ok, true)
   assert.equal(calls[0].body.config.content_type, 'multipart')
 
-  const bad = await handleRepoTool('gitea_webhooks', { action: 'create', url: 'https://example.invalid/h', content_type: 'xml' }, {}, ctx)
+  const bad = await handleRepoTool('fortea_webhooks', { action: 'create', url: 'https://example.invalid/h', content_type: 'xml' }, {}, ctx)
   assert.equal(bad.ok, false)
   assert.match(bad.error, /content_type must be/)
 })
 
 test('webhook create requires a url (#21)', async () => {
   const { ctx } = webhookHarness()
-  const res = await handleRepoTool('gitea_webhooks', { action: 'create', events: ['push'] }, {}, ctx)
+  const res = await handleRepoTool('fortea_webhooks', { action: 'create', events: ['push'] }, {}, ctx)
   assert.equal(res.ok, false)
   assert.match(res.error, /url is required/)
 })
 
 test('webhook results render the id instead of raw JSON (#21)', () => {
-  assert.equal(text('gitea_webhooks', ok({ id: 1, type: 'gitea' })), 'Webhook #1 created (type gitea).')
-  assert.match(text('gitea_webhooks', ok([{ id: 1, type: 'gitea', active: true }])), /^Webhooks \(1\):\n  #1 \[gitea\] active$/)
+  assert.equal(text('fortea_webhooks', ok({ id: 1, type: 'gitea' })), 'Webhook #1 created (type gitea).')
+  assert.match(text('fortea_webhooks', ok([{ id: 1, type: 'gitea', active: true }])), /^Webhooks \(1\):\n  #1 \[gitea\] active$/)
 })
 
 // #22 — every advertised memory action (and the default) must work.
@@ -146,7 +146,7 @@ test('memory brain sync pr_fact still works (#22)', async () => {
 
 // #29 — dry run must not claim creation.
 test('incident dry run reports a preview, never Created (#29)', () => {
-  const out = text('gitea_incident_report', ok({
+  const out = text('fortea_incident_report', ok({
     dryRun: true,
     title: '[INCIDENT] dsh-gitea: QA probe',
     labels: ['type/incident', 'priority/critical'],
@@ -158,7 +158,7 @@ test('incident dry run reports a preview, never Created (#29)', () => {
 })
 
 test('incident real creation reports the issue number (#29)', () => {
-  const out = text('gitea_incident_report', ok({
+  const out = text('fortea_incident_report', ok({
     title: '[INCIDENT] dsh-gitea: QA probe',
     issue: { number: 7, html_url: 'https://git.example/issues/7' },
   }))
@@ -183,7 +183,7 @@ test('incident creation uses the house labels and resolved ids (#29)', async () 
   const res = await runIncidentReport({ service: 'dsh-gitea', alert: 'probe', owner: 'o', repo: 'r' }, { client })
   assert.equal(res.ok, true)
   assert.deepEqual(created[0].labels, [39, 46])
-  assert.match(text('gitea_incident_report', res), /^Incident Ticket: Created #8 /)
+  assert.match(text('fortea_incident_report', res), /^Incident Ticket: Created #8 /)
 })
 
 test('incident creation does not send label names when none resolve (#29)', async () => {
@@ -230,7 +230,7 @@ test('duplicate detection still rejects an unrelated title (#30)', async () => {
 })
 
 test('duplicate results render as a readable list (#30)', () => {
-  const out = text('gitea_issue_duplicates', ok({
+  const out = text('fortea_issue_duplicates', ok({
     candidates: [{ number: 5, title: 'bare OK', score: 1, reason: 'title 1.00, body 0.00' }],
     threshold: 0.3,
     total: 2,
@@ -243,7 +243,7 @@ test('duplicate results render as a readable list (#30)', () => {
 // #35 — read-only task-tracker actions must not claim processing.
 test('task tracker status_map prints the mapping (#35)', async () => {
   const res = await runTaskTrackerSync({ action: 'status_map' }, {})
-  const out = text('gitea_task_tracker_sync', res)
+  const out = text('fortea_task_tracker_sync', res)
   assert.match(out, /Status mapping:/)
   assert.match(out, /todo → status\/ready/)
   assert.doesNotMatch(out, /processed/)
@@ -251,7 +251,7 @@ test('task tracker status_map prints the mapping (#35)', async () => {
 
 test('task tracker convert_card prints the converted fields (#35)', async () => {
   const res = await runTaskTrackerSync({ action: 'convert_card', card: { id: 'gitea-2', title: 'QA', status: 'in_progress', number: 2 } }, {})
-  const out = text('gitea_task_tracker_sync', res)
+  const out = text('fortea_task_tracker_sync', res)
   assert.match(out, /Task Tracker Convert: #2 "QA" → state open, target label status\/in-progress/)
   assert.doesNotMatch(out, /processed/)
 })
@@ -261,11 +261,11 @@ test('task tracker export_cards keeps an accurate count (#35)', async () => {
     async listIssues() { return ok([{ number: 1, title: 'one' }, { number: 2, title: 'two' }]) },
   }
   const res = await runTaskTrackerSync({ action: 'export_cards', owner: 'o', repo: 'r' }, { client })
-  assert.match(text('gitea_task_tracker_sync', res), /^Task Tracker Sync: 2 card\(s\) exported\./)
+  assert.match(text('fortea_task_tracker_sync', res), /^Task Tracker Sync: 2 card\(s\) exported\./)
 })
 
 // #80 — a missing `org` must name itself, not the owner/repo fields.
-test('gitea_org names the missing org instead of a generic segment error (#80)', async () => {
+test('fortea_org names the missing org instead of a generic segment error (#80)', async () => {
   let called = false
   const client = {
     listOrgRepos: async () => { called = true; return { ok: true, data: [] } },
@@ -274,7 +274,7 @@ test('gitea_org names the missing org instead of a generic segment error (#80)',
     createOrgRepo: async () => { called = true; return { ok: true, data: {} } },
   }
   for (const action of ['repos', 'members', 'teams', 'create_repo']) {
-    const res = await handleRepoTool('gitea_org', { action }, {}, { client, owner: 'x', repo: 'y' })
+    const res = await handleRepoTool('fortea_org', { action }, {}, { client, owner: 'x', repo: 'y' })
     assert.equal(res.ok, false, action)
     assert.match(res.error, new RegExp(`argument "org" is required for action "${action}"`), action)
     assert.doesNotMatch(res.error, /invalid owner, repo, or number/, action)
@@ -282,6 +282,6 @@ test('gitea_org names the missing org instead of a generic segment error (#80)',
   assert.equal(called, false, 'the client is not called without org')
 
   // A known action with an org still reaches the client.
-  const res = await handleRepoTool('gitea_org', { action: 'repos', org: 'agentic' }, {}, { client, owner: 'x', repo: 'y' })
+  const res = await handleRepoTool('fortea_org', { action: 'repos', org: 'agentic' }, {}, { client, owner: 'x', repo: 'y' })
   assert.equal(res.ok, true)
 })

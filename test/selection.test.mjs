@@ -54,11 +54,11 @@ test('core is the measured hot path', () => {
   assert.equal(PRESETS.core.length, 15)
   for (const tool of PRESETS.core) assert.ok(available.includes(tool), `${tool} exists`)
   // The fifteen hot tools from the #49 measurement, minus the alias
-  // gitea_issue_set_labels (covered by gitea_labels).
-  for (const tool of ['gitea_issue_create', 'gitea_labels', 'gitea_issue_comment', 'gitea_ci']) {
+  // fortea_issue_set_labels (covered by fortea_labels).
+  for (const tool of ['fortea_issue_create', 'fortea_labels', 'fortea_issue_comment', 'fortea_ci']) {
     assert.ok(PRESETS.core.includes(tool))
   }
-  assert.ok(!PRESETS.core.includes('gitea_package_delete'))
+  assert.ok(!PRESETS.core.includes('fortea_package_delete'))
 })
 
 test('full resolves to every canonical tool in definition order', () => {
@@ -83,45 +83,45 @@ test('presets resolve to their declared membership', () => {
 test('a non-empty tools list replaces the preset', () => {
   const { selected, preset } = resolveSelection({
     preset: 'none',
-    tools: ['gitea_pr_get', 'gitea_ci'],
+    tools: ['fortea_pr_get', 'fortea_ci'],
     available,
   })
   assert.equal(preset, 'none')
-  assert.deepEqual(selected, ['gitea_pr_get', 'gitea_ci'])
+  assert.deepEqual(selected, ['fortea_pr_get', 'fortea_ci'])
 })
 
 test('excludeTools subtracts after the preset', () => {
   const { selected } = resolveSelection({
     preset: 'core',
-    excludeTools: ['gitea_repo_*', 'gitea_wiki'],
+    excludeTools: ['fortea_repo_*', 'fortea_wiki'],
     available,
   })
-  assert.ok(!selected.includes('gitea_repo_contents'))
-  assert.ok(!selected.includes('gitea_wiki'))
-  assert.ok(selected.includes('gitea_issue_create'))
+  assert.ok(!selected.includes('fortea_repo_contents'))
+  assert.ok(!selected.includes('fortea_wiki'))
+  assert.ok(selected.includes('fortea_issue_create'))
   assert.equal(selected.length, PRESETS.core.length - 2)
 })
 
 test('glob matching and unmatched patterns are reported, not fatal', () => {
   const { selected, missingPatterns, missingExcludePatterns } = resolveSelection({
     preset: 'none',
-    tools: ['gitea_issue_*', 'gitea_nope_*'],
-    excludeTools: ['gitea_issue_create', 'gitea_missing_*'],
+    tools: ['fortea_issue_*', 'fortea_nope_*'],
+    excludeTools: ['fortea_issue_create', 'fortea_missing_*'],
     available,
   })
   assert.ok(selected.length > 1)
-  assert.ok(selected.every((name) => name.startsWith('gitea_issue_')))
-  assert.ok(!selected.includes('gitea_issue_create'))
-  assert.deepEqual(missingPatterns, ['gitea_nope_*'])
-  assert.deepEqual(missingExcludePatterns, ['gitea_missing_*'])
-  assert.ok(matchPattern('gitea_pr_get', 'gitea_pr_*'))
-  assert.ok(!matchPattern('gitea_pr_get', 'gitea_issue_*'))
+  assert.ok(selected.every((name) => name.startsWith('fortea_issue_')))
+  assert.ok(!selected.includes('fortea_issue_create'))
+  assert.deepEqual(missingPatterns, ['fortea_nope_*'])
+  assert.deepEqual(missingExcludePatterns, ['fortea_missing_*'])
+  assert.ok(matchPattern('fortea_pr_get', 'fortea_pr_*'))
+  assert.ok(!matchPattern('fortea_pr_get', 'fortea_issue_*'))
 })
 
 test('unknown presets and an empty custom preset are rejected', () => {
   assert.throws(() => resolveSelection({ preset: 'nope', available }), /unknown Gitea tool preset "nope"/)
   assert.throws(() => resolveSelection({ preset: 'custom', available }), /requires a non-empty `tools` list/)
-  assert.doesNotThrow(() => resolveSelection({ preset: 'custom', tools: ['gitea_whoami'], available }))
+  assert.doesNotThrow(() => resolveSelection({ preset: 'custom', tools: ['fortea_whoami'], available }))
   assert.throws(() => matchPattern('x', ''), /non-empty strings/)
 })
 
@@ -134,7 +134,7 @@ test('deprecated aliases follow the selected canonical set (#48)', () => {
   for (const alias of core) {
     assert.ok(PRESETS.core.includes(LEGACY_MAP[alias][0]), `${alias} targets a selected tool`)
   }
-  assert.ok(!core.includes('gitea_milestone_list'), 'milestones are outside core')
+  assert.ok(!core.includes('fortea_milestone_list'), 'milestones are outside core')
   assert.deepEqual(aliasesForSelection([], LEGACY_MAP), [])
   assert.deepEqual(aliasesForSelection(PRESETS.none, LEGACY_MAP), [])
 })

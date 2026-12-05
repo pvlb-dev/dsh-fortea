@@ -61,18 +61,18 @@ test('release plan honours an explicit from_tag/to_tag range (#28)', async () =>
 
 // #31 — release assistant actions must render their own payloads.
 test('release assistant validate_semver prints the bump (#31)', () => {
-  const out = text('gitea_release_assistant', ok({ ok: true, current: '0.7.40-dsh.7', next: '0.8.0', bumpType: 'minor' }))
+  const out = text('fortea_release_assistant', ok({ ok: true, current: '0.7.40-dsh.7', next: '0.8.0', bumpType: 'minor' }))
   assert.equal(out, 'Release Assistant: valid minor bump from 0.7.40-dsh.7 to 0.8.0.')
   assert.doesNotMatch(out, /Preflight/)
 })
 
 test('release assistant validate_semver prints the validation error (#31)', () => {
-  const out = text('gitea_release_assistant', ok({ ok: false, error: 'Target version "0.7.40-dsh.7" must be strictly greater' }))
+  const out = text('fortea_release_assistant', ok({ ok: false, error: 'Target version "0.7.40-dsh.7" must be strictly greater' }))
   assert.match(out, /^Release Assistant: invalid version — Target version/)
 })
 
 test('release assistant preview_notes prints the per-language notes (#31)', () => {
-  const out = text('gitea_release_assistant', ok({
+  const out = text('fortea_release_assistant', ok({
     currentVersion: '0.7.40-dsh.7',
     targetVersion: '0.8.0',
     notes: { en: '# Release v0.8.0', ru: '# Release v0.8.0 (RU)', zh: '# 版本发布 v0.8.0' },
@@ -84,7 +84,7 @@ test('release assistant preview_notes prints the per-language notes (#31)', () =
 })
 
 test('release assistant preflight still reports the checks (#31)', () => {
-  const out = text('gitea_release_assistant', ok({ checks: [{ ok: true }, { ok: true }] }))
+  const out = text('fortea_release_assistant', ok({ checks: [{ ok: true }, { ok: true }] }))
   assert.equal(out, 'Release Assistant: Preflight 2/2 passed.')
 })
 
@@ -113,7 +113,7 @@ test('package_get finds a listed package and its versions (#36)', async () => {
   assert.equal(res.data.count, 2)
   assert.deepEqual(res.data.versions.map((v) => v.version), ['0.7.40-dsh.7', '0.7.40-dsh.6'])
   assert.equal(client.calls[0].query.type, 'npm')
-  assert.match(text('gitea_package_get', res), /^Package: dsh-gitea \[npm\] — 2 versions/)
+  assert.match(text('fortea_package_get', res), /^Package: dsh-gitea \[npm\] — 2 versions/)
 })
 
 test('package_get filters an explicit version (#36)', async () => {

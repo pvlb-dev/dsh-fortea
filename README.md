@@ -130,7 +130,7 @@ Two settings are all that matter; the rest of the page can stay default.
    Configure** — and set `baseUrl`, for example `https://git.example.com`.
 2. **Token.** In Forgejo/Gitea open **Settings → Applications → Generate token**
    with the repository, issue and pull-request scopes (`read:user` covers
-   `gitea_whoami`). Then store the secret in DSH credentials under the name the
+   `fortea_whoami`). Then store the secret in DSH credentials under the name the
    form expects — `GITEA_TOKEN`, unless you changed `tokenEnv`.
 
    The store is the hidden file `~/.dsh/.credentials.yaml`; its top level is
@@ -193,7 +193,7 @@ when a workspace only files issues or only reviews pull requests.
 - Saving a different surface re-registers the tools immediately (no restart).
   `preset: none` is for workspaces where the agent should not see Gitea tools.
 - `dispatcher` was the opt-in preset in 0.8.6–0.8.8 and is the **default since
-  0.8.9**. Two meta-tools, `gitea { operation, args }` and `gitea_help {
+  0.8.9**. Two meta-tools, `fortea { operation, args }` and `fortea_help {
   operation }` (which returns one operation's JSON Schema as a tool result). The
   registry is **stable** — no dynamic registration — so the request prefix stays
   cacheable, and every operation is still reachable; `preset: full` swaps back to
@@ -204,7 +204,7 @@ when a workspace only files issues or only reviews pull requests.
   the closest names, so a second call is cheap. An exact name always resolves
   first. The 96-line catalog was the payload this surface exists to remove
   (#77); the description is 690 B and stays under 1 KB. It still says the
-  operations are **not separate tools**, because a direct `gitea_issue_list`
+  operations are **not separate tools**, because a direct `fortea_issue_list`
   invocation can only fail at the harness level (#67). Configs that already
   saved a preset keep their value, so the flip only reaches installs that never
   chose one.
@@ -223,7 +223,7 @@ when a workspace only files issues or only reviews pull requests.
 - **Settings → Gitea** exists and lists fields; **Plugins** lists `dsh-fortea`
   with a **Configure** page. `plugin_manager action=list_bundles` shows the row
   and whether it is enabled.
-- Ask the agent to run **`gitea_whoami`**. It returns the Forgejo user behind
+- Ask the agent to run **`fortea_whoami`**. It returns the Forgejo user behind
   your token, which proves `baseUrl`, the credential and the token scopes in one
   call.
 - Open a session in a git workspace: a **Git chip** appears in the session header.
@@ -250,8 +250,8 @@ tool accepts an `instance` selector for multi-instance setups. Destructive
 tools require `confirm: true` and the riskier helpers are dry-run-first, so an
 agent can preview before it writes: nothing merges, deletes or pushes by
 accident.
-The 37 aliases are the older single-action names (`gitea_ci_status`,
-`gitea_label_list`, `gitea_release_create`, …); each maps to one canonical
+The 37 aliases are the older single-action names (`fortea_ci_status`,
+`fortea_label_list`, `fortea_release_create`, …); each maps to one canonical
 tool plus a default action, so existing prompts and scripts keep working.
 
 | Area | Tools | What it covers |
@@ -267,46 +267,46 @@ tool plus a default action, so existing prompts and scripts keep working.
 
 *The whole planning surface: file, triage, and keep a backlog honest.*
 
-- **`gitea_issue_list`** — issues by state with explicit paging and the
+- **`fortea_issue_list`** — issues by state with explicit paging and the
   endpoint's `sort` enum (`latest` by default, `recentupdate`, `mostcomment`,
   `nearduedate`, …); no silent row cap.
-- **`gitea_issue_get`** — one issue, optionally with its comments.
-- **`gitea_issue_create`** — title, body, labels (names or numeric ids),
+- **`fortea_issue_get`** — one issue, optionally with its comments.
+- **`fortea_issue_create`** — title, body, labels (names or numeric ids),
   assignee and milestone in one call.
-- **`gitea_issue_update`** — edit title, body or state.
-- **`gitea_issue_close`** — close an issue in one step.
-- **`gitea_issue_comment`** — add a comment.
-- **`gitea_issue_comments`** — list comments, each flagged `mine: true/false`.
-- **`gitea_issue_comment_delete`** — delete your own comment; dry run unless
+- **`fortea_issue_update`** — edit title, body or state.
+- **`fortea_issue_close`** — close an issue in one step.
+- **`fortea_issue_comment`** — add a comment.
+- **`fortea_issue_comments`** — list comments, each flagged `mine: true/false`.
+- **`fortea_issue_comment_delete`** — delete your own comment; dry run unless
   `confirm: true`.
-- **`gitea_issue_search`** — instance-wide search filtered by repo, state,
+- **`fortea_issue_search`** — instance-wide search filtered by repo, state,
   type or labels.
-- **`gitea_issue_set_assignee`** — hand an issue to a login.
-- **`gitea_issue_timeline`** — comments, events and status transitions in
+- **`fortea_issue_set_assignee`** — hand an issue to a login.
+- **`fortea_issue_timeline`** — comments, events and status transitions in
   chronological order.
-- **`gitea_issue_lint`** — pre-flight check for problem, impact, priority,
+- **`fortea_issue_lint`** — pre-flight check for problem, impact, priority,
   DoD, boundaries, dependencies and verification sections; advisory only.
-- **`gitea_issue_duplicates`** — rank likely duplicates by title/body
+- **`fortea_issue_duplicates`** — rank likely duplicates by title/body
   similarity before you file.
-- **`gitea_batch_issue_ops`** — set label, assignee or milestone on many
+- **`fortea_batch_issue_ops`** — set label, assignee or milestone on many
   issues; dry run unless confirmed.
-- **`gitea_issue_templates`** — list and validate the Gitea YAML issue forms
+- **`fortea_issue_templates`** — list and validate the Gitea YAML issue forms
   (the plugin ships a house set; you can point it at another directory).
-- **`gitea_issue_flow`** — plan a branch name and worktree path for an issue,
+- **`fortea_issue_flow`** — plan a branch name and worktree path for an issue,
   or open the PR from a head branch.
-- **`gitea_issue_to_pr`** — run the issue → branch → worktree → PR cycle, with
+- **`fortea_issue_to_pr`** — run the issue → branch → worktree → PR cycle, with
   worktree creation and PR creation behind flags.
-- **`gitea_labels`** — list, create, delete, set on an issue, or add; the list
+- **`fortea_labels`** — list, create, delete, set on an issue, or add; the list
   shows the numeric ids the other actions consume.
-- **`gitea_label_bootstrap`** — idempotently sync the pvlb.dev house label set
+- **`fortea_label_bootstrap`** — idempotently sync the pvlb.dev house label set
   (or the legacy "upstream" taxonomy); dry run unless applied, never deletes
   foreign labels.
-- **`gitea_label_auto`** — preview the workflow actions an issue's labels
+- **`fortea_label_auto`** — preview the workflow actions an issue's labels
   imply; read-only.
-- **`gitea_milestones`** — list, create, update and delete milestones,
+- **`fortea_milestones`** — list, create, update and delete milestones,
   including due dates; create/update answer in prose (`Milestone #4 "0.9.0"
   created (open)`) and the list is one readable row per milestone.
-- **`gitea_reactions`** — list, add or delete emoji reactions on issues and
+- **`fortea_reactions`** — list, add or delete emoji reactions on issues and
   comments.
 
 ### Review and merge: pull requests, reviews and gates — 27 tools
@@ -314,152 +314,152 @@ tool plus a default action, so existing prompts and scripts keep working.
 *From "what does this PR do" to a merged, rebased branch — with the safety
 rails an autonomous agent needs.*
 
-- **`gitea_pr_list`** — open, closed or all PRs.
-- **`gitea_pr_get`** — one PR by number, merged state included.
-- **`gitea_pr_create`** — open a PR from head to base.
-- **`gitea_pr_comment`** — conversation comment on a PR.
-- **`gitea_pr_diff`** — unified diff, or file-level `+/-` statistics.
-- **`gitea_pr_files`** — the changed-file list with paging.
-- **`gitea_pr_line_comment`** — inline diff comment with an optional
+- **`fortea_pr_list`** — open, closed or all PRs.
+- **`fortea_pr_get`** — one PR by number, merged state included.
+- **`fortea_pr_create`** — open a PR from head to base.
+- **`fortea_pr_comment`** — conversation comment on a PR.
+- **`fortea_pr_diff`** — unified diff, or file-level `+/-` statistics.
+- **`fortea_pr_files`** — the changed-file list with paging.
+- **`fortea_pr_line_comment`** — inline diff comment with an optional
   suggestion block for one-click commit.
-- **`gitea_pr_reviews`** — the review history of a PR.
-- **`gitea_pr_submit_review`** — submit `APPROVED`, `REQUEST_CHANGES` or
+- **`fortea_pr_reviews`** — the review history of a PR.
+- **`fortea_pr_submit_review`** — submit `APPROVED`, `REQUEST_CHANGES` or
   `COMMENT`.
-- **`gitea_pr_review`** — hybrid rule-based review: areas, tests, migrations,
+- **`fortea_pr_review`** — hybrid rule-based review: areas, tests, migrations,
   merge state, verdict and open questions; read-only.
-- **`gitea_ai_review`** — automated pass over the diff (secrets, path
+- **`fortea_ai_review`** — automated pass over the diff (secrets, path
   traversal, conventional commits) with structured findings, optionally
   posted to the PR.
-- **`gitea_review_inbox`** — triage: awaiting my review, mine awaiting
+- **`fortea_review_inbox`** — triage: awaiting my review, mine awaiting
   review, merge-ready.
-- **`gitea_review_escalate`** — find high-priority PRs waiting more than N
+- **`fortea_review_escalate`** — find high-priority PRs waiting more than N
   days without review and optionally ping reviewers; dry run by default.
-- **`gitea_suggest_reviewers`** — reviewer suggestions from `CODEOWNERS` and
+- **`fortea_suggest_reviewers`** — reviewer suggestions from `CODEOWNERS` and
   git contributor history.
-- **`gitea_pr_merge_status`** — is this PR mergeable right now?
-- **`gitea_merge_readiness`** — the checklist gate: description, conflicts,
+- **`fortea_pr_merge_status`** — is this PR mergeable right now?
+- **`fortea_merge_readiness`** — the checklist gate: description, conflicts,
   approval, tests, migrations; it never merges.
-- **`gitea_pr_summary`** — change and risk summary for one PR.
-- **`gitea_pr_impact`** — impact map: files, areas, correctly sourced issue
+- **`fortea_pr_summary`** — change and risk summary for one PR.
+- **`fortea_pr_impact`** — impact map: files, areas, correctly sourced issue
   references, author, state.
-- **`gitea_auto_merge`** — merge only when the whole gate is green; requires
+- **`fortea_auto_merge`** — merge only when the whole gate is green; requires
   `confirm: true`.
-- **`gitea_pr_merge`** — merge, rebase or squash; requires `confirm: true`.
-- **`gitea_pr_rebase`** — rebase a PR branch onto fresh `main`; dry run by
+- **`fortea_pr_merge`** — merge, rebase or squash; requires `confirm: true`.
+- **`fortea_pr_rebase`** — rebase a PR branch onto fresh `main`; dry run by
   default.
-- **`gitea_pr_stack_status`** — stacked-PR dependency chains and rebase
+- **`fortea_pr_stack_status`** — stacked-PR dependency chains and rebase
   readiness.
-- **`gitea_pr_stack_rebase`** — rebase a stacked child onto the updated base
+- **`fortea_pr_stack_rebase`** — rebase a stacked child onto the updated base
   after its parent merged.
-- **`gitea_conflict_analyze`** — 3-way conflict analysis that categorizes
+- **`fortea_conflict_analyze`** — 3-way conflict analysis that categorizes
   each hunk (imports, dependencies, formatting, comments, semantic) and
   suggests resolutions.
-- **`gitea_pr_conflict_resolve`** — apply per-file resolutions and commit;
+- **`fortea_pr_conflict_resolve`** — apply per-file resolutions and commit;
   dry run preview by default.
-- **`gitea_pr_template_check`** — check a PR body against the template
+- **`fortea_pr_template_check`** — check a PR body against the template
   sections and whether the risk checklist applies.
-- **`gitea_pr_policy`** — read and validate `.gitea/pr-policy.yml`, optionally
+- **`fortea_pr_policy`** — read and validate `.gitea/pr-policy.yml`, optionally
   against a changed-file list.
 
 ### Repository and history: branches, tags, files, search — 11 tools
 
 *Everything the agent needs to look at code before it changes code.*
 
-- **`gitea_branches`** — list, create and delete branches.
-- **`gitea_tags`** — list, create and delete tags.
-- **`gitea_repo_contents`** — decoded file body (capped at 20 KB with a
+- **`fortea_branches`** — list, create and delete branches.
+- **`fortea_tags`** — list, create and delete tags.
+- **`fortea_repo_contents`** — decoded file body (capped at 20 KB with a
   download link) or a directory listing; an empty path lists the root.
-- **`gitea_repo_commits`** — commits for a branch or SHA, with paging.
-- **`gitea_repo_compare`** — compare `base...head`.
-- **`gitea_repo_search`** — search repositories on the instance.
-- **`gitea_code_search`** — real `git grep` in the workspace, because the
+- **`fortea_repo_commits`** — commits for a branch or SHA, with paging.
+- **`fortea_repo_compare`** — compare `base...head`.
+- **`fortea_repo_search`** — search repositories on the instance.
+- **`fortea_code_search`** — real `git grep` in the workspace, because the
   Gitea REST API has no server-side code search.
-- **`gitea_repo_bootstrap`** — scaffold a repository from a safe template
+- **`fortea_repo_bootstrap`** — scaffold a repository from a safe template
   (README, gitignore, CI, issue/PR templates); dry run by default.
-- **`gitea_repo_analytics`** — open/closed issue counts, PR metrics and
+- **`fortea_repo_analytics`** — open/closed issue counts, PR metrics and
   average cycle time; read-only.
-- **`gitea_mirror_public`** — a public-mirror plan (sanitize history, push
+- **`fortea_mirror_public`** — a public-mirror plan (sanitize history, push
   steps); read-only, it never pushes.
-- **`gitea_mirror_sync_status`** — mirror lag and sync status, or trigger a
+- **`fortea_mirror_sync_status`** — mirror lag and sync status, or trigger a
   sync with `confirm: true`.
 
 ### Operations and governance — 17 tools
 
 *Keep the project healthy, not just the current branch.*
 
-- **`gitea_project_health`** — open PRs, open and stale issues, stale
+- **`fortea_project_health`** — open PRs, open and stale issues, stale
   branches, API errors.
-- **`gitea_triage_digest`** — a daily digest with one priority action.
-- **`gitea_duty_report`** — duty-officer snapshot, including PRs new since
+- **`fortea_triage_digest`** — a daily digest with one priority action.
+- **`fortea_duty_report`** — duty-officer snapshot, including PRs new since
   `lastCheckAt`.
-- **`gitea_scheduled_checks`** — register, list and run recurring read-only
+- **`fortea_scheduled_checks`** — register, list and run recurring read-only
   checks (health, triage, inbox) with recent run history.
-- **`gitea_branch_protection_get`** — the protection rules in force.
-- **`gitea_branch_protection_set`** — require reviews/approvals, block force
+- **`fortea_branch_protection_get`** — the protection rules in force.
+- **`fortea_branch_protection_set`** — require reviews/approvals, block force
   pushes, require status checks; requires `confirm: true`.
-- **`gitea_security_audit`** — protection status, force-push policy and review
+- **`fortea_security_audit`** — protection status, force-push policy and review
   requirements in one read-only report.
-- **`gitea_deploy_keys`** — list, add and delete repository deploy keys;
+- **`fortea_deploy_keys`** — list, add and delete repository deploy keys;
   requires `confirm: true`.
-- **`gitea_webhooks`** — list, create and delete repository webhooks (JSON,
+- **`fortea_webhooks`** — list, create and delete repository webhooks (JSON,
   form or multipart payloads, chosen events).
-- **`gitea_webhook_sandbox`** — inspect buffered incoming webhooks, replay an
+- **`fortea_webhook_sandbox`** — inspect buffered incoming webhooks, replay an
   event, or clear the buffer without touching the forge.
-- **`gitea_org`** — organization repos, members and teams, plus private
+- **`fortea_org`** — organization repos, members and teams, plus private
   repository creation.
-- **`gitea_wiki`** — list, read, create, update and delete wiki pages. `get`
+- **`fortea_wiki`** — list, read, create, update and delete wiki pages. `get`
   returns the metadata **and the markdown body** (Forgejo sends it base64 in
   `content_base64`; the handler decodes it and caps the body at 20k characters),
   so no wiki clone is needed for a read.
-- **`gitea_notifications`** — the authenticated user's notification list.
-- **`gitea_notifications_mark_read`** — mark them read; requires
+- **`fortea_notifications`** — the authenticated user's notification list.
+- **`fortea_notifications_mark_read`** — mark them read; requires
   `confirm: true`.
-- **`gitea_user_search`** — find users on the instance.
-- **`gitea_whoami`** — which user the configured credential belongs to.
-- **`gitea_flavor`** — Gitea or Forgejo, detected from `/version`, with the
+- **`fortea_user_search`** — find users on the instance.
+- **`fortea_whoami`** — which user the configured credential belongs to.
+- **`fortea_flavor`** — Gitea or Forgejo, detected from `/version`, with the
   feature differences that matter.
 
 ### Local git and worktrees — 7 tools
 
 *The bridge between the chat's working directory and the forge.*
 
-- **`gitea_worktree_list`** — the worktrees of the working copy.
-- **`gitea_worktree_add`** — create a worktree for an existing or new branch
+- **`fortea_worktree_list`** — the worktrees of the working copy.
+- **`fortea_worktree_add`** — create a worktree for an existing or new branch
   (write operations use the configured git wrapper).
-- **`gitea_worktree_use`** — pin the session's git header to a worktree.
-- **`gitea_worktree_remove`** — remove a worktree; requires `confirm: true`.
-- **`gitea_worktree_gc`** — find merged or abandoned worktrees and prune the
+- **`fortea_worktree_use`** — pin the session's git header to a worktree.
+- **`fortea_worktree_remove`** — remove a worktree; requires `confirm: true`.
+- **`fortea_worktree_gc`** — find merged or abandoned worktrees and prune the
   verified ones; dry run until you pass `prune` and confirm.
-- **`gitea_git_graph`** — topological commit graph with lanes, branch/tag
+- **`fortea_git_graph`** — topological commit graph with lanes, branch/tag
   refs and optional CI statuses per commit.
-- **`gitea_action_card`** — a Generative-UI action card for an issue, PR or
+- **`fortea_action_card`** — a Generative-UI action card for an issue, PR or
   branch whose buttons dispatch through the plugin's Hub endpoint.
 
 ### Ship: releases, CI and packages — 12 tools
 
 *Cut the release, then prove it went out clean.*
 
-- **`gitea_releases`** — list, create, update and delete releases, plus
+- **`fortea_releases`** — list, create, update and delete releases, plus
   release-plan and release-notes actions.
-- **`gitea_release_plan`** — Conventional Commits history → SemVer bump and a
+- **`fortea_release_plan`** — Conventional Commits history → SemVer bump and a
   structured changelog draft.
-- **`gitea_release_assistant`** — validate a semver, preview notes, or run
+- **`fortea_release_assistant`** — validate a semver, preview notes, or run
   preflight checks for a release.
-- **`gitea_ci`** — CI runs, a single run, its jobs, a job's log, reruns, and
+- **`fortea_ci`** — CI runs, a single run, its jobs, a job's log, reruns, and
   an explain action; reruns require `confirm: true`.
-- **`gitea_ci_logs_analyze`** — root-cause line and fix recommendations from a
+- **`fortea_ci_logs_analyze`** — root-cause line and fix recommendations from a
   failed run, job or raw log text.
-- **`gitea_packages_list`** — published packages (npm, PyPI, OCI/Docker,
+- **`fortea_packages_list`** — published packages (npm, PyPI, OCI/Docker,
   generic) filtered by owner, repo or a search query.
-- **`gitea_package_get`** — one package's versions and metadata.
-- **`gitea_package_delete`** — delete a version; requires `confirm: true`.
-- **`gitea_package_config`** — a paste-ready client snippet (`.npmrc`,
+- **`fortea_package_get`** — one package's versions and metadata.
+- **`fortea_package_delete`** — delete a version; requires `confirm: true`.
+- **`fortea_package_config`** — a paste-ready client snippet (`.npmrc`,
   `pip.conf`, `docker login`) for the registry.
-- **`gitea_task_tracker_sync`** — export, convert and sync issue cards with a
+- **`fortea_task_tracker_sync`** — export, convert and sync issue cards with a
   DSH Task-Tracker board (`dsh-drives.task-provision.v1`).
-- **`gitea_memory_brain_sync`** — index releases, merged PRs and decisions as
+- **`fortea_memory_brain_sync`** — index releases, merged PRs and decisions as
   Memory Brain facts.
-- **`gitea_incident_report`** — turn crash logs or alerts into a sanitized
+- **`fortea_incident_report`** — turn crash logs or alerts into a sanitized
   incident issue from `incident.yaml`; dry-run preview available.
 
 ## Beyond the tools

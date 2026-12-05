@@ -38,8 +38,8 @@ function makeClient(overrides = {}) {
 }
 
 const ctx = (client) => ({ client, owner: 'dsh-plugins', repo: 'dsh-gitea' })
-const create = (args, client = makeClient()) => handleIssueTool('gitea_issue_create', args, {}, ctx(client))
-const text = (value) => formatToolResult('gitea_issue_create', value)[0].text
+const create = (args, client = makeClient()) => handleIssueTool('fortea_issue_create', args, {}, ctx(client))
+const text = (value) => formatToolResult('fortea_issue_create', value)[0].text
 
 // #6 — labels, assignee and milestone were dropped by the tool definition/handler.
 test('issue create resolves label names case-insensitively and keeps numeric ids (#6)', async () => {

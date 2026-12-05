@@ -110,22 +110,22 @@ test('compactSchema drops prose but keeps the call contract', () => {
 })
 
 test('argument validation catches the dispatcher failure modes', () => {
-  const list = findOperation(TOOL_DEFS, 'gitea_issue_list')
+  const list = findOperation(TOOL_DEFS, 'fortea_issue_list')
   assert.ok(list)
   // owner/repo fall back to defaults, so an empty call is valid here.
   assert.deepEqual(validateOperationArgs(list, {}).ok, true)
-  const get = findOperation(TOOL_DEFS, 'gitea_issue_get')
+  const get = findOperation(TOOL_DEFS, 'fortea_issue_get')
   const missing = validateOperationArgs(get, {})
   assert.equal(missing.ok, false)
   assert.match(missing.errors.join(' '), /missing required argument "number"/)
   assert.equal(validateOperationArgs(get, { number: 51 }).ok, true)
-  assert.equal(findOperation(TOOL_DEFS, 'gitea_nope'), undefined)
+  assert.equal(findOperation(TOOL_DEFS, 'fortea_nope'), undefined)
 })
 
 test('validation rejects unknown arguments and wrong types', () => {
   // DSH tool parameters are a property map with `required: true` per entry.
   const def = {
-    name: 'gitea_probe',
+    name: 'fortea_probe',
     parameters: {
       number: { type: 'number', required: true },
       mode: { type: 'string', enum: ['a', 'b'] },
@@ -160,32 +160,32 @@ bootTest('the dispatcher surface is much smaller than full', () => {
   console.log(`#51 surface bytes: full ${full} B, dispatcher ${dispatcher} B (${(full / dispatcher).toFixed(1)}x smaller)`)
 })
 
-bootTest('the registered gitea_help tool renders the schema (#66)', () => {
+bootTest('the registered fortea_help tool renders the schema (#66)', () => {
   // End-to-end through the definition `apply()` registers: the render must be
   // the help text, because that is how an agent on the default surface reads
   // any operation's schema (#66).
   const help = boot({ preset: 'dispatcher' }).find((def) => def.name === HELP_NAME)
   assert.ok(help, 'the help tool is registered')
   const rendered = help.output.render(
-    { operation: 'gitea_pr_get' },
-    { ok: true, data: { operation: 'gitea_pr_get', help: 'gitea_pr_get\n\nGet a PR.' } },
+    { operation: 'fortea_pr_get' },
+    { ok: true, data: { operation: 'fortea_pr_get', help: 'fortea_pr_get\n\nGet a PR.' } },
   )
-  assert.equal(rendered[0].text, 'gitea_pr_get\n\nGet a PR.')
+  assert.equal(rendered[0].text, 'fortea_pr_get\n\nGet a PR.')
   const failed = help.output.render(
-    { operation: 'gitea_nope' },
-    { ok: false, error: 'unknown operation "gitea_nope"' },
+    { operation: 'fortea_nope' },
+    { ok: false, error: 'unknown operation "fortea_nope"' },
   )
-  assert.match(failed[0].text, /^gitea_help failed: unknown operation/)
+  assert.match(failed[0].text, /^fortea_help failed: unknown operation/)
 })
 
 bootTest('the dispatcher render unwraps nested call arguments for the formatter (#65)', () => {
-  // The default surface routes every call through `gitea { operation, args }`;
+  // The default surface routes every call through `fortea { operation, args }`;
   // a formatter that needs call data (the PR number, #65) must see the inner
   // `args`, not the envelope.
   const definition = boot({ preset: 'dispatcher' }).find((def) => def.name === DISPATCHER_NAME)
   assert.ok(definition, 'the dispatcher tool is registered by the default preset')
   const out = definition.output.render(
-    { operation: 'gitea_pr_comment', args: { number: 64, body: 'hi' } },
+    { operation: 'fortea_pr_comment', args: { number: 64, body: 'hi' } },
     { ok: true, data: { id: 7, user: { login: 'dsh' } } },
   )
   assert.equal(out[0].text, 'Comment posted on PR #64 (comment #7) by @dsh.')
@@ -194,6 +194,6 @@ bootTest('the dispatcher render unwraps nested call arguments for the formatter 
 bootTest('the description still says the operations are not tools (#67)', () => {
   const definition = boot({ preset: 'dispatcher' }).find((def) => def.name === DISPATCHER_NAME)
   assert.match(definition.description, /not separate tools/)
-  assert.match(definition.description, /gitea \{ operation: "list open pull requests", args:/)
-  assert.match(definition.description, /gitea_help/)
+  assert.match(definition.description, /fortea \{ operation: "list open pull requests", args:/)
+  assert.match(definition.description, /fortea_help/)
 })

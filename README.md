@@ -158,7 +158,7 @@ fall back to your usual repository.
 
 Every registered tool's schema is bound into every request, so the plugin has a
 preset switch. **The default is `dispatcher`** (since 0.8.9): two meta-tools that
-keep all 96 operations reachable while the always-on payload stays ~9 KB
+keep all 96 operations reachable while the always-on payload stays ~1.4 KB
 instead of ~64 KB. Set `preset: full` — in the config or the settings dropdown —
 when you want the 96 typed tools as first-class functions, and narrow further
 when a workspace only files issues or only reviews pull requests.
@@ -174,7 +174,7 @@ when a workspace only files issues or only reviews pull requests.
 
 | Preset | Tools | Payload bytes | ≈ tokens |
 |:--|--:|--:|--:|
-| `dispatcher` (default) | 2 | 9,253 | ~2.5k |
+| `dispatcher` (default) | 2 | 1,401 | ~0.4k |
 | `full` | 96 | 65,722 | ~17.7k |
 | `core` | 15 | 12,087 | ~3.3k |
 | `issues` | 22 | 16,041 | ~4.3k |
@@ -197,17 +197,26 @@ when a workspace only files issues or only reviews pull requests.
   operation }` (which returns one operation's JSON Schema as a tool result). The
   registry is **stable** — no dynamic registration — so the request prefix stays
   cacheable, and every operation is still reachable; `preset: full` swaps back to
-  the typed surface in one line. The catalog names are **operations, not tools**:
-  the description says so and shows the call shape, because a direct
-  `gitea_issue_list` invocation can only fail at the harness level (#67). Configs that already saved a preset keep their
-  value, so the flip only reaches installs that never chose one.
+  the typed surface in one line.
+- **The description carries no catalog.** `operation` is free text: the plugin
+  matches the words against the operation names, descriptions and a small
+  keyword map, runs the single confident operation, and otherwise answers with
+  the closest names, so a second call is cheap. An exact name always resolves
+  first. The 96-line catalog was the payload this surface exists to remove
+  (#77); the description is 690 B and stays under 1 KB. It still says the
+  operations are **not separate tools**, because a direct `gitea_issue_list`
+  invocation can only fail at the harness level (#67). Configs that already
+  saved a preset keep their value, so the flip only reaches installs that never
+  chose one.
   The trade-off is measured, not theoretical: on five real triage tasks (2026-10)
   a step cost 41.1k tokens instead of 58.2k (−29 %), but the agents needed
   +30 % steps (help round trips and argument-name retries), so the **total** was
   only ~8 % lower and cost-weighted (cache hit ≈ 0.26× fresh) roughly level.
   Expect a wash on short tasks and a modest win past ~10 steps; it is **not** a
   magic token saver (#51). Unknown arguments come back as a clear error naming
-  the accepted ones, which is why retries are cheap.
+  the accepted ones, which is why retries are cheap. Those figures predate #77's
+  description cut; the offline matcher check is `npm run eval:fuzzy` (recall@1
+  100 % on the dev and holdout task sets, description 8,804 B → 690 B).
 
 ## Verify
 

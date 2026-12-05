@@ -114,10 +114,14 @@ Labels are per repository. Every issue gets three axes when it is opened:
   private source. There is no `src/` and no client build step in this tree; the
   bundle may `require('react')` and reaches everything else through
   `ctx.get(...)`.
-- **The default tool surface is the two-tool `dispatcher`** — an agent finds an
-  operation in the `gitea` catalog and fetches its schema with `gitea_help`;
-  `preset: full` restores the 96 typed tools. Do not re-add individual tools to
-  the default surface to "fix" a confused agent.
+- **The default tool surface is the two-tool `dispatcher`** — `gitea { operation,
+  args }` takes the operation in the model's own words (`lib/fuzzy-search.js`
+  matches it to one of the 96) and `gitea_help` returns that operation's schema;
+  `preset: full` restores the typed tools. **The description carries no
+  catalog** — the 96-line operation list was 8.8 KB of always-on payload, and
+  putting it back (or re-adding individual tools so the agent "sees" them) is
+  the regression #77 removed. An agent that cannot find an operation rephrases
+  or asks `gitea_help`; it does not need the list.
 - **`pnpm` is not on the DSH server's `PATH`** — the profile patch names it
   explicitly; without that, Plugin Manager fails with `spawn pnpm ENOENT`.
 

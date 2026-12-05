@@ -5,8 +5,6 @@ import {
   DISPATCHER_NAME,
   HELP_MAX_BYTES,
   HELP_NAME,
-  buildCatalog,
-  buildDispatcherDescription,
   buildOperationHelp,
   compactSchema,
   findOperation,
@@ -66,21 +64,19 @@ const boot = (config = {}) => {
 const wireBytes = (definitions) => definitions
   .reduce((sum, def) => sum + JSON.stringify({ name: def.name, description: def.description, parameters: def.parameters }).length, 0)
 
-test('the catalog covers every canonical operation, one line each (#51)', () => {
-  const catalog = buildCatalog(TOOL_DEFS)
-  assert.equal(catalog.length, 96)
-  const names = TOOL_DEFS.map((def) => def.name)
-  for (let i = 0; i < names.length; i += 1) {
-    assert.ok(catalog[i].startsWith(`${names[i]} — `), catalog[i])
+bootTest('the registered dispatcher description carries no catalog (#77)', () => {
+  const definition = boot({ preset: 'dispatcher' }).find((def) => def.name === DISPATCHER_NAME)
+  assert.ok(definition, 'the dispatcher registers')
+  const bytes = Buffer.byteLength(definition.description, 'utf8')
+  // Guard rail, not a style rule: the two-tool surface exists to keep this
+  // payload tiny. 8,804 B of operation catalog is what it replaced.
+  assert.ok(bytes < 1024, `dispatcher description grew to ${bytes} B`)
+  // No catalog lines: the old shape was one `name — summary` line per operation.
+  for (const def of TOOL_DEFS) {
+    assert.ok(!definition.description.includes(`${def.name} — `), `description must not catalog ${def.name}`)
   }
-  // One line per operation: no embedded newlines.
-  for (const line of catalog) assert.ok(!line.includes('\n'))
-})
-
-test('the dispatcher description carries the catalog', () => {
-  const description = buildDispatcherDescription(TOOL_DEFS)
-  for (const def of TOOL_DEFS) assert.ok(description.includes(def.name), `catalog lists ${def.name}`)
-  assert.match(description, /gitea_help/)
+  assert.match(definition.description, /own words/)
+  assert.match(definition.description, /operations, not separate tools/)
 })
 
 test('help for every operation stays under the ~1.5 KB ceiling', () => {
@@ -195,11 +191,9 @@ bootTest('the dispatcher render unwraps nested call arguments for the formatter 
   assert.equal(out[0].text, 'Comment posted on PR #64 (comment #7) by @dsh.')
 })
 
-test('the catalog says the names are operations, not tools (#67)', () => {
-  const description = buildDispatcherDescription(TOOL_DEFS)
-  assert.match(description, /OPERATIONS, not tools/)
-  assert.match(description, /there is no separate `gitea_\*`\s+tool to call/)
-  assert.match(description, /gitea \{ operation: "gitea_issue_list", args:/)
-  // The payload stays close to the measured budget (#51).
-  assert.ok(Buffer.byteLength(description) < 9500, `description grew to ${Buffer.byteLength(description)} B`)
+bootTest('the description still says the operations are not tools (#67)', () => {
+  const definition = boot({ preset: 'dispatcher' }).find((def) => def.name === DISPATCHER_NAME)
+  assert.match(definition.description, /not separate tools/)
+  assert.match(definition.description, /gitea \{ operation: "list open pull requests", args:/)
+  assert.match(definition.description, /gitea_help/)
 })

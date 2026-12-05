@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * #77 spike: offline evaluation of the fuzzy dispatcher.
+ * #77: offline evaluation of the dispatcher's operation search.
  *
  *   node scripts/fuzzy-eval.mjs [--verbose]
  *
@@ -11,14 +11,17 @@
  * is not this script's job.
  */
 import { TOOL_DEFS } from '../lib/tool-defs.js'
-import { buildDispatcherDescription } from '../lib/dispatcher.js'
 import { buildFuzzyDescription, rankOperations, resolveQuery, summarizeDef } from '../lib/fuzzy-search.js'
 import { HOLDOUT, TASKS } from './fuzzy-tasks.mjs'
 
 const verbose = process.argv.includes('--verbose')
-const catalog = buildDispatcherDescription(TOOL_DEFS)
-const fuzzy = buildFuzzyDescription(TOOL_DEFS)
-const index = undefined
+/**
+ * Recorded size of the #51 catalog description (96 lines, one per operation)
+ * that the search replaced. Kept as a constant because the builder is gone on
+ * purpose — a regenerated catalog would be the regression this number guards.
+ */
+const LEGACY_CATALOG_BYTES = 8804
+const description = buildFuzzyDescription(TOOL_DEFS)
 
 const evaluate = (tasks) => tasks.map((task) => {
   const resolution = resolveQuery(TOOL_DEFS, task.ask)
@@ -46,9 +49,10 @@ const summarize = (rows) => {
 const dev = summarize(rows)
 const held = summarize(holdoutRows)
 
-console.log(`fuzzy dispatcher — ${TOOL_DEFS.length} operations`)
-console.log(`payload: catalog ${Buffer.byteLength(catalog)} B -> fuzzy ${Buffer.byteLength(fuzzy)} B `
-  + `(${Math.round((1 - Buffer.byteLength(fuzzy) / Buffer.byteLength(catalog)) * 100)} % smaller)`)
+const descriptionBytes = Buffer.byteLength(description)
+console.log(`dispatcher search — ${TOOL_DEFS.length} operations`)
+console.log(`description: ${LEGACY_CATALOG_BYTES.toLocaleString('en-US')} B (recorded #51 catalog) -> ${descriptionBytes} B `
+  + `(${Math.round((1 - descriptionBytes / LEGACY_CATALOG_BYTES) * 100)} % smaller)`)
 for (const [label, summary, count] of [['dev', dev, TASKS.length], ['holdout', held, HOLDOUT.length]]) {
   console.log(`${label}: recall@1 ${(summary.recall1 * 100).toFixed(1)} % · recall@3 ${(summary.recall3 * 100).toFixed(1)} % · `
     + `no-match ${(summary.negativesOk * 100).toFixed(0)} % (${summary.negatives.length} negatives, ${count} tasks)`)
@@ -70,7 +74,7 @@ if (verbose) {
     console.log(`${mark}  ${row.task.ask}  ->  ${row.top || 'none'}  [want ${want}]`)
   }
   console.log('\nTop candidates for the negatives:')
-  for (const row of negatives) {
+  for (const row of dev.negatives) {
     console.log(`  ${row.task.ask}: ${row.names.map((name) => `${name} (${summarizeDef(TOOL_DEFS.find((def) => def.name === name))})`).join(', ') || 'none'}`)
   }
 }

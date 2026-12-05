@@ -1,5 +1,26 @@
 # Changelog
 
+## [Unreleased]
+
+### #77 — the dispatcher description loses the operation catalog
+
+- **The 96-line catalog is gone.** The two-tool surface exists to keep the
+  always-on payload small; carrying one line per operation in the `gitea` tool
+  description (8,804 B) put the list back that the surface was built to remove.
+  The description is now 690 B and says how to use the tool: `operation` is the
+  task in plain words, `args` are that operation's arguments.
+- `operation` is resolved by a keyword matcher (`lib/fuzzy-search.js`): exact
+  operation names still resolve first, a confident word match runs, and an
+  ambiguous or unmatched ask returns the closest operations by name instead of
+  guessing. `gitea_help` accepts free text too and returns the resolved
+  operation's JSON Schema.
+- `buildCatalog()` and `buildDispatcherDescription()` are deleted, so there is
+  no code path that can put the list back; `test/dispatcher.test.mjs` fails if
+  the registered description exceeds 1 KB or contains a catalog line.
+  `npm run eval:fuzzy` reports 8,804 B → 690 B and recall@1 100 % on the dev and
+  holdout task sets. The `fuzzyDispatcher` spike flag is gone — this is the
+  behaviour of `preset: dispatcher` (the default); `preset: full` is unchanged.
+
 ## [0.8.9] - 2026-10-30
 
 ### #46 — the mirror sanitizer no longer eats product words

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { buildDispatcherDescription } from '../lib/dispatcher.js'
 import {
   buildFuzzyDescription,
   candidateList,
@@ -59,13 +58,13 @@ const boot = (config = {}) => {
   return definitions
 }
 
-test('the fuzzy description drops the 96-line catalog (#77)', () => {
-  const fuzzy = buildFuzzyDescription(TOOL_DEFS)
-  const catalog = buildDispatcherDescription(TOOL_DEFS)
-  assert.ok(Buffer.byteLength(fuzzy) < 1500, `fuzzy description ${Buffer.byteLength(fuzzy)} B`)
-  assert.ok(Buffer.byteLength(fuzzy) < Buffer.byteLength(catalog) / 10)
-  for (const def of TOOL_DEFS) assert.ok(!fuzzy.includes(def.name), `fuzzy description must not list ${def.name}`)
-  assert.match(fuzzy, /own words/)
+test('the dispatcher description drops the 96-line catalog (#77)', () => {
+  const description = buildFuzzyDescription(TOOL_DEFS)
+  assert.ok(Buffer.byteLength(description) < 1024, `dispatcher description ${Buffer.byteLength(description)} B`)
+  for (const def of TOOL_DEFS) {
+    assert.ok(!description.includes(`${def.name} — `), `description must not catalog ${def.name}`)
+  }
+  assert.match(description, /own words/)
 })
 
 test('exact operation names still resolve first', () => {
@@ -155,21 +154,19 @@ test('golden set: dev and holdout recall stay high (#77)', () => {
   assert.ok(held.top3 >= 0.95, `holdout recall@3 ${held.top3}`)
 })
 
-bootTest('fuzzyDispatcher swaps the catalog for the fuzzy description (#77)', () => {
-  const normal = boot({ preset: 'dispatcher' }).find((def) => def.name === 'gitea')
-  const fuzzy = boot({ preset: 'dispatcher', fuzzyDispatcher: true }).find((def) => def.name === 'gitea')
-  assert.ok(normal, 'the dispatcher registers')
-  assert.ok(fuzzy, 'the fuzzy dispatcher registers')
-  assert.ok(Buffer.byteLength(normal.description) > 8000)
-  assert.ok(Buffer.byteLength(fuzzy.description) < 1500)
-  assert.ok(!fuzzy.description.includes('gitea_issue_list'))
+bootTest('the dispatcher ships the short search description (#77)', () => {
+  const definition = boot({ preset: 'dispatcher' }).find((def) => def.name === 'gitea')
+  assert.ok(definition, 'the dispatcher registers')
+  assert.ok(Buffer.byteLength(definition.description) < 1024, `description ${Buffer.byteLength(definition.description)} B`)
+  assert.ok(!definition.description.includes('gitea_issue_list — '))
+  assert.match(definition.description, /own words/)
 })
 
-bootTest('the fuzzy render resolves a free-text operation for the formatter (#77)', () => {
-  const definition = boot({ preset: 'dispatcher', fuzzyDispatcher: true }).find((def) => def.name === 'gitea')
+bootTest('the render resolves a free-text operation for the formatter (#77)', () => {
+  const definition = boot({ preset: 'dispatcher' }).find((def) => def.name === 'gitea')
   assert.ok(definition)
   const out = definition.output.render(
-    { operation: 'comment on PR 64', args: { number: 64, body: 'hi' } },
+    { operation: 'reply on pull request 64', args: { number: 64, body: 'hi' } },
     { ok: true, data: { id: 7, user: { login: 'dsh' } } },
   )
   assert.equal(out[0].text, 'Comment posted on PR #64 (comment #7) by @dsh.')

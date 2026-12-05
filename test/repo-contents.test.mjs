@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { GiteaClient } from '../lib/gitea-client.js'
+import { wrap } from '../lib/handlers/common.js'
 import { formatToolResult } from '../lib/handlers/formatters.js'
+import { handleRepoTool } from '../lib/handlers/repos.js'
+import { TOOL_DEFS } from '../lib/tool-defs.js'
 
 function mockResponse(status, body) {
   return {
@@ -109,4 +112,67 @@ test('repo contents still encodes file paths and rejects traversal (#3)', async 
   const bad = await client.getContents('acme', 'docs', '../secret')
   assert.equal(bad.ok, false)
   assert.match(bad.error, /invalid owner, repo, or filePath/)
+})
+
+// #81 — the root was reachable only through a magic `path`, and the schema
+// demanded one anyway.
+test('the schema no longer requires a path for the root (#81)', () => {
+  const def = TOOL_DEFS.find((d) => d.name === 'gitea_repo_contents')
+  assert.ok(def, 'gitea_repo_contents is a tool')
+  assert.notEqual(def.parameters.path.required, true)
+  assert.match(def.parameters.path.description, /repository root/)
+})
+
+test('an absent path hits the contents root endpoint (#81)', async () => {
+  const urls = []
+  const client = makeClient((url) => {
+    urls.push(url)
+    return mockResponse(200, [{ name: 'lib', type: 'dir' }])
+  })
+  const res = await client.getContents('acme', 'docs')
+  assert.equal(res.ok, true)
+  assert.match(urls[0], /\/api\/v1\/repos\/acme\/docs\/contents(\?|$)/)
+})
+
+test('the handler forwards an absent path as the root (#81)', async () => {
+  let seen
+  const ctx = {
+    client: { getContents: async (_owner, _repo, path) => { seen = path; return { ok: true, data: [] } } },
+    owner: 'acme',
+    repo: 'docs',
+  }
+  const res = await handleRepoTool('gitea_repo_contents', {}, {}, ctx)
+  assert.equal(res.ok, true)
+  assert.equal(seen, undefined)
+})
+
+// #78 — a 404 leaked Forgejo's Go symbol (`GetContentsOrList`).
+test('a 404 says what was not found instead of leaking GetContentsOrList (#78)', async () => {
+  const ctx = {
+    client: { getContents: async () => ({ ok: false, status: 404, error: 'GetContentsOrList' }) },
+    owner: 'ml-lab',
+    repo: 'llama.cpp',
+  }
+  const res = await handleRepoTool('gitea_repo_contents', { path: 'docs/nope.md', ref: 'main' }, {}, ctx)
+  assert.equal(res.ok, false)
+  assert.match(res.error, /^not found: path "docs\/nope\.md" in ml-lab\/llama\.cpp at ref "main"/)
+  assert.doesNotMatch(res.error, /GetContentsOrList/)
+
+  const root = await handleRepoTool('gitea_repo_contents', {}, {}, ctx)
+  assert.match(root.error, /^not found: the repository root in ml-lab\/llama\.cpp/)
+})
+
+// #78 — repo search rows must be addressable.
+test('repo search renders owner/repo, the private flag and the URL (#78)', () => {
+  const out = formatToolResult('gitea_repo_search', wrap({
+    ok: true,
+    data: [{ full_name: 'ml-lab/llama.cpp', name: 'llama.cpp', private: true, html_url: 'https://git.example/ml-lab/llama.cpp' }],
+  }))[0].text
+  assert.match(out, /ml-lab\/llama\.cpp \(private\)/)
+  assert.match(out, /https:\/\/git\.example\/ml-lab\/llama\.cpp/)
+})
+
+test('the record slim keeps the private flag for search rows (#78)', () => {
+  const res = wrap({ ok: true, data: [{ full_name: 'a/b', private: true }] })
+  assert.equal(res.data[0].private, true)
 })

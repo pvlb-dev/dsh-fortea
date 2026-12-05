@@ -263,3 +263,25 @@ test('task tracker export_cards keeps an accurate count (#35)', async () => {
   const res = await runTaskTrackerSync({ action: 'export_cards', owner: 'o', repo: 'r' }, { client })
   assert.match(text('gitea_task_tracker_sync', res), /^Task Tracker Sync: 2 card\(s\) exported\./)
 })
+
+// #80 — a missing `org` must name itself, not the owner/repo fields.
+test('gitea_org names the missing org instead of a generic segment error (#80)', async () => {
+  let called = false
+  const client = {
+    listOrgRepos: async () => { called = true; return { ok: true, data: [] } },
+    listOrgMembers: async () => { called = true; return { ok: true, data: [] } },
+    listOrgTeams: async () => { called = true; return { ok: true, data: [] } },
+    createOrgRepo: async () => { called = true; return { ok: true, data: {} } },
+  }
+  for (const action of ['repos', 'members', 'teams', 'create_repo']) {
+    const res = await handleRepoTool('gitea_org', { action }, {}, { client, owner: 'x', repo: 'y' })
+    assert.equal(res.ok, false, action)
+    assert.match(res.error, new RegExp(`argument "org" is required for action "${action}"`), action)
+    assert.doesNotMatch(res.error, /invalid owner, repo, or number/, action)
+  }
+  assert.equal(called, false, 'the client is not called without org')
+
+  // A known action with an org still reaches the client.
+  const res = await handleRepoTool('gitea_org', { action: 'repos', org: 'agentic' }, {}, { client, owner: 'x', repo: 'y' })
+  assert.equal(res.ok, true)
+})

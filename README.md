@@ -24,7 +24,7 @@ Main repo on [pvlb.dev/dsh-plugins/dsh-fortea](https://git.pvlb.dev/dsh-plugins/
 instance: the agent gets 96 first-class, schema-declared tools for issues, pull
 requests, reviews, CI, releases and repositories (by default through the 2-tool
 `dispatcher`, which serves each operation's schema on demand), and you get a
-**Settings → Gitea** page plus a **Git status chip** in the session header.
+**Settings → Fortea** page plus a **Git status chip** in the session header.
 Nothing is scraped from a web page — every call is a typed tool over the REST
 API, with your token resolved from DSH credentials at call time.
 Read a PR, review it, rebase it, watch its CI, tag the release and file the
@@ -126,7 +126,7 @@ Either way the package is self-contained — `lib/index.js` plus
 
 Two settings are all that matter; the rest of the page can stay default.
 
-1. **Instance URL.** Open **Settings → Gitea** — or **Plugins → dsh-fortea →
+1. **Instance URL.** Open **Settings → Fortea** — or **Plugins → dsh-fortea →
    Configure** — and set `baseUrl`, for example `https://git.example.com`.
 2. **Token.** In Forgejo/Gitea open **Settings → Applications → Generate token**
    with the repository, issue and pull-request scopes (`read:user` covers
@@ -220,7 +220,7 @@ when a workspace only files issues or only reviews pull requests.
 
 ## Verify
 
-- **Settings → Gitea** exists and lists fields; **Plugins** lists `dsh-fortea`
+- **Settings → Fortea** exists and lists fields; **Plugins** lists `dsh-fortea`
   with a **Configure** page. `plugin_manager action=list_bundles` shows the row
   and whether it is enabled.
 - Ask the agent to run **`fortea_whoami`**. It returns the Forgejo user behind
@@ -235,7 +235,7 @@ when a workspace only files issues or only reviews pull requests.
 | `ERR_PNPM_TARBALL_HTTP_STATUS … 404`, or a JSON parse error, while adding | the URL had no `.git`, so pnpm fetched it as a tarball | append `.git` |
 | `spawn pnpm ENOENT`, or `dsh: pnpm was not found` | the DSH service's `PATH` has no `pnpm` | name it in the profile patch — `plugin-manager.pnpmCommand: /opt/node/bin/pnpm` (your absolute path) — then retry |
 | The row reports `failed to import` or `Cannot find package '@deepseek-ai/schemastery'` | a `link:` install of a working copy without peer resolution; a git or tarball install does not do this | run `npm run dev:link` in that checkout, then toggle the bundle off and on |
-| No **Gitea** entry under Settings | the bundle is not selected, or the browser still runs the old client bundle | check `plugin_manager action=list_bundles`, hard-refresh (`Ctrl+F5`), restart DSH if the profile has no HMR |
+| No **Fortea** entry under Settings | the bundle is not selected, or the browser still runs the old client bundle | check `plugin_manager action=list_bundles`, hard-refresh (`Ctrl+F5`), restart DSH if the profile has no HMR |
 | Tools answer `401`/`403` although the form shows a credential name | that credential does not exist, or the token lacks scopes | create it under `refs:` with the exact `tokenEnv` name; regenerate the token with repository, issue and pull-request scopes |
 | `403` from the Gitea page over a LAN/Tailscale hostname | a pre-0.8 build whose request guard fell back to loopback-only | upgrade to 0.8.1 or newer, then reload the Host half |
 
@@ -464,7 +464,7 @@ rails an autonomous agent needs.*
 
 ## Beyond the tools
 
-**A settings page that actually persists.** **Settings → Gitea** is a
+**A settings page that actually persists.** **Settings → Fortea** is a
 first-class page, and the same form is reachable from
 **Plugins → the bundle row → Configure**. It covers the connection, the
 credential *name*, defaults, timeouts, proxy URL rewriting, the webhook
@@ -569,7 +569,7 @@ What the fork adds on top of upstream:
 
 | Change | Why |
 |:--|:--|
-| `settings.section` registration (`Settings → Gitea`) | upstream's `settings.plugin.item` seat was removed in DSH 0.2.x and rendered nowhere |
+| `settings.section` registration (`Settings → Fortea`) | upstream's `settings.plugin.item` seat was removed in DSH 0.2.x and rendered nowhere |
 | Route-backed settings form (`GET`/`POST /dsh-gitea/config`) with `writable` + Retry | the browser `configForms` mirror is memory-only on non-loopback pages and hid every field |
 | `lib/http-guard.js`: a mounted DSH Connection fence is authoritative for reads and writes | admitted Tailscale/LAN requests fell through to the loopback-only fallback and became `403` |
 | `scripts/dev-link-dsh.mjs` (`npm run dev:link`) | pnpm `link:` installs do not resolve the plugin's DSH peers |

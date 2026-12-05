@@ -23,7 +23,7 @@
 `dsh-fortea` 把 DeepSeek Harness 会话连接到你自己托管的 Gitea 或 Forgejo
 实例：agent 获得 96 个 schema 显式声明的一等工具，覆盖 issue、pull request、
 评审、CI、release 和仓库（默认通过 2 个 `dispatcher` 元工具按需提供每个操作
-的 schema）；你则在会话头部获得一个 **设置 → Gitea** 页面和一个
+的 schema）；你则在会话头部获得一个 **设置 → Fortea** 页面和一个
 **Git 状态徽标**。
 它不从网页抓取任何内容 —— 每次调用都是通过 REST API 的 typed 工具，token 在
 调用时从 DSH 凭据中解析。读 PR、评审、rebase、盯 CI、打 tag、顺手提交后续
@@ -123,7 +123,7 @@ dsh plugin --profile web add https://git.pvlb.dev/api/packages/dsh-plugins/npm/d
 
 只有两项设置重要，其余保持默认即可。
 
-1. **实例 URL。** 打开 **设置 → Gitea** —— 或 **Plugins → dsh-fortea →
+1. **实例 URL。** 打开 **设置 → Fortea** —— 或 **Plugins → dsh-fortea →
    Configure** —— 设置 `baseUrl`，例如 `https://git.example.com`。
 2. **Token。** 在 Forgejo/Gitea 中打开 **Settings → Applications → Generate
    token**，勾选 repository、issue 和 pull-request 范围（`read:user` 覆盖
@@ -204,7 +204,7 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
 
 ## 验证
 
-- **设置 → Gitea** 存在并列出字段；**Plugins** 里 `dsh-fortea` 带一个
+- **设置 → Fortea** 存在并列出字段；**Plugins** 里 `dsh-fortea` 带一个
   **Configure** 页面。`plugin_manager action=list_bundles` 会显示该行以及是否
   启用。
 - 让 agent 运行 **`fortea_whoami`**。它返回 token 背后的 Forgejo 用户，一次
@@ -218,7 +218,7 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
 | 添加时报 `ERR_PNPM_TARBALL_HTTP_STATUS … 404` 或 JSON 解析错误 | URL 没有 `.git`，pnpm 把它当 tarball 拉取了 | 补上 `.git`，或改用上面的 tarball URL |
 | 报 `spawn pnpm ENOENT` 或 `dsh: pnpm was not found` | DSH 服务的 `PATH` 里没有 `pnpm` | 在 profile 补丁里指定 —— `plugin-manager.pnpmCommand: /opt/node/bin/pnpm`（换成你的绝对路径）—— 然后重试 |
 | 该行报 `failed to import` 或 `Cannot find package '@deepseek-ai/schemastery'` | 工作副本的 `link:` 安装没有解析 peer；git 或 tarball 安装不会这样 | 在该 checkout 里运行 `npm run dev:link`，然后把 bundle 关掉再打开 |
-| 设置里没有 **Gitea** 条目 | bundle 没被选中，或浏览器还在跑旧的客户端 bundle | 检查 `plugin_manager action=list_bundles`，硬刷新（`Ctrl+F5`），profile 没有 HMR 时重启 DSH |
+| 设置里没有 **Fortea** 条目 | bundle 没被选中，或浏览器还在跑旧的客户端 bundle | 检查 `plugin_manager action=list_bundles`，硬刷新（`Ctrl+F5`），profile 没有 HMR 时重启 DSH |
 | 表单显示了凭据名称，工具却返回 `401`/`403` | 该凭据不存在，或 token 缺少范围 | 用与 `tokenEnv` 完全相同的名称在 `refs:` 下创建；用 repository、issue、pull-request 范围重新生成 token |
 | 通过 LAN/Tailscale 主机名访问 Gitea 页面返回 `403` | 0.8 之前的构建，请求守卫回退到仅回环 | 升级到 0.8.1 或更新版本，然后重载 Host 端 |
 
@@ -428,7 +428,7 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
 
 ## 工具之外
 
-**真正会持久化的设置页。** **设置 → Gitea** 是一等页面，同一个表单也能从
+**真正会持久化的设置页。** **设置 → Fortea** 是一等页面，同一个表单也能从
 **Plugins → bundle 行 → Configure** 打开。它覆盖连接、凭据*名称*、默认值、
 超时、代理 URL 重写、webhook 密钥、推送通知、后台调度、DoD 提醒、额外实例
 和更新开关。表单由 `GET`/`POST /dsh-gitea/config` 支撑，会报告自己是否可写
@@ -514,7 +514,7 @@ profile 行（本部署就有）只需把 `name:` 指向 `dsh-fortea`；行 id �
 
 | 变更 | 原因 |
 |:--|:--|
-| `settings.section` 注册（**设置 → Gitea**） | 上游的 `settings.plugin.item` 座位在 DSH 0.2.x 中被移除，无法渲染 |
+| `settings.section` 注册（**设置 → Fortea**） | 上游的 `settings.plugin.item` 座位在 DSH 0.2.x 中被移除，无法渲染 |
 | 由路由支撑的设置表单（`GET`/`POST /dsh-gitea/config`），带 `writable` 和 Retry | 浏览器的 `configForms` 镜像在非回环页面上只有内存状态，会隐藏所有字段 |
 | `lib/http-guard.js`：挂载的 DSH Connection 围栏对读和写都具权威性 | 被放行的 Tailscale/LAN 请求会落到仅回环的兜底逻辑，变成 `403` |
 | `scripts/dev-link-dsh.mjs`（`npm run dev:link`） | pnpm 的 `link:` 安装不会解析插件的 DSH peer |

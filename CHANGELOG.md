@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.10.2] - 2026-12-05
+
+### The settings page is called "Fortea"
+
+- The Settings seat and the Plugins card are labelled **Fortea** (they were
+  "Gitea"), and the form title in both dictionaries follows. The page name now
+  matches the distribution.
+- Platform mentions stay "Gitea/Forgejo" — instance URL, webhook, flavor
+  detection, the repo-link icon choice — because they name the forge, not the
+  plugin.
+- Docs: README EN/ZH/RU say **Settings → Fortea**; the troubleshooting row too.
+
 ## [0.10.1] - 2026-12-05
 
 ### The client bundle registers under the package name again

@@ -146,7 +146,7 @@ test('https URL rewriting only upgrades matching Gitea hosts', () => {
 })
 
 test('fork off-switch: config flag gates the in-UI updater everywhere', () => {
-  // The updater installs the fork's own `dsh-gitea@<version>`, which replaces a
+  // The updater installs the fork's own `dsh-fortea@<version>`, which replaces a
   // link:ed fork checkout. The switch must exist in the schema, be wired into
   // the updater, and be reflected in the form (field + hidden panel + no poll).
   assert.match(hostEntry, /updates: z\.boolean\(\)\.default\(true\)/)
@@ -165,7 +165,7 @@ test('updater is pointed at the pvlb.dev Forgejo registry', () => {
   assert.match(hostEntry, /packageName: 'dsh-fortea'/)
   assert.match(hostEntry, /registry: UPDATE_REGISTRY/)
   assert.match(hostEntry, /resolveRegistryToken: \(\) => resolveToken\(live\(\)\.tokenEnv\)/)
-  assert.match(client, /const PKG = 'dsh-gitea'/)
+  assert.match(client, /const PKG = 'dsh-fortea'/)
   assert.match(client, /pvlb\.dev Forgejo npm registry/)
   assert.match(client, /pvlb\.dev npm registry/)
 })
@@ -204,4 +204,13 @@ test('plugin updater refuses every request while the off-switch is off', async (
     assert.equal(result.status, 403)
     assert.equal(result.body.code, 'disabled')
   }
+})
+
+// 0.10.0 regression: the client bundle still registered under the old package
+// name, so the module loader never materialized it — Settings → Gitea and the
+// Git chip silently disappeared.
+test('the client registers under the package name and keys the row seat by it (#90)', () => {
+  assert.match(client, new RegExp(`id: '${pkg.name}'`), 'module id must be the package name')
+  assert.match(client, new RegExp(`const PKG = '${pkg.name}'`), 'row seat key must use the package name')
+  assert.match(client, /const ROW_ID = 'dsh-gitea'/, 'the profile row id did not move')
 })

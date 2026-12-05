@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.10.1] - 2026-12-05
+
+### The client bundle registers under the package name again
+
+- 0.10.0 renamed the package but left two client-side identity constants on the
+  old name: the module-loader `id` in `lib/client.js` and the
+  `plugins.row.config` slot key (`<package>#<row id>`). The loader finds a
+  plugin's client module by **package name**, so the bundle loaded without ever
+  registering: **Settings → Gitea and the Git chip disappeared** while the Host
+  tools kept working.
+- Both now derive from the package name. The profile row id (`dsh-gitea`), the
+  HTTP namespace (`/dsh-gitea/*`) and the style ownership ids stay, so no
+  profile or URL changes.
+- Regression test pins the module id and the slot key against `package.json`.
+
 ## [0.10.0] - 2026-12-05
 
 ### The tool surface is `fortea_*`

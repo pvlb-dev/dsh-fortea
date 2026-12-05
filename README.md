@@ -6,7 +6,7 @@
 
 **Gitea/Forgejo, driven from your DeepSeek Harness session.**
 
-Main repo on [pvlb.dev/dsh-plugins/dsh-gitea](https://git.pvlb.dev/dsh-plugins/dsh-gitea/)
+Main repo on [pvlb.dev/dsh-plugins/dsh-fortea](https://git.pvlb.dev/dsh-plugins/dsh-fortea/)
 
 96 first-class tools · preset-switchable surface · settings page · live Git status chip
 
@@ -106,13 +106,13 @@ browser tab afterwards.
 Rolling `master`:
 
 ```bash
-dsh plugin --profile web add https://git.pvlb.dev/dsh-plugins/dsh-gitea.git
+dsh plugin --profile web add https://git.pvlb.dev/dsh-plugins/dsh-fortea.git
 ```
 
 Pinned to a release tag:
 
 ```bash
-dsh plugin --profile web add https://git.pvlb.dev/dsh-plugins/dsh-gitea.git#v0.8.4
+dsh plugin --profile web add https://git.pvlb.dev/dsh-plugins/dsh-fortea.git#v0.8.4
 ```
 
 The `.git` suffix is what makes pnpm treat the URL as a git repository. Without

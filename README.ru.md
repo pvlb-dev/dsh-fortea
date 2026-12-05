@@ -6,7 +6,7 @@
 
 **Gitea/Forgejo, управляемый из вашей сессии DeepSeek Harness.**
 
-Основной репозиторий: [pvlb.dev/dsh-plugins/dsh-gitea](https://git.pvlb.dev/dsh-plugins/dsh-gitea/)
+Основной репозиторий: [pvlb.dev/dsh-plugins/dsh-fortea](https://git.pvlb.dev/dsh-plugins/dsh-fortea/)
 
 96 первоклассных инструментов · переключаемая поверхность пресетов · страница настроек · живой бейдж Git-статуса
 
@@ -110,13 +110,13 @@ DSH сам применяет новый профиль — в web-профил�
 Плавающий `master`:
 
 ```bash
-dsh plugin --profile web add https://git.pvlb.dev/dsh-plugins/dsh-gitea.git
+dsh plugin --profile web add https://git.pvlb.dev/dsh-plugins/dsh-fortea.git
 ```
 
 Закреплено за тегом релиза:
 
 ```bash
-dsh plugin --profile web add https://git.pvlb.dev/dsh-plugins/dsh-gitea.git#v0.8.4
+dsh plugin --profile web add https://git.pvlb.dev/dsh-plugins/dsh-fortea.git#v0.8.4
 ```
 
 Именно суффикс `.git` заставляет pnpm трактовать URL как git-репозиторий. Без

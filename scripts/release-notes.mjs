@@ -14,9 +14,9 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const HOME_URL = 'https://git.pvlb.dev/dsh-plugins/dsh-gitea'
-export const NPM_URL = 'https://www.npmjs.com/package/dsh-gitea'
-export const PACKAGE_NAME = 'dsh-gitea'
+export const HOME_URL = 'https://git.pvlb.dev/dsh-plugins/dsh-fortea'
+export const NPM_URL = 'https://www.npmjs.com/package/dsh-fortea'
+export const PACKAGE_NAME = 'dsh-fortea'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = dirname(here)

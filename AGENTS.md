@@ -1,6 +1,6 @@
 # AGENTS.md — working notes for future agents
 
-This file is for an AI agent (or a human in a hurry) picking up `dsh-gitea`.
+This file is for an AI agent (or a human in a hurry) picking up `dsh-fortea`.
 **It is a map, not the manual**: the contract, the first traps and a trigger
 table live here. The detail lives in `AGENTS.d/`, a **separate private repo**
 (`agentic/dsh-gitea`) cloned into the working tree and gitignored. It carries
@@ -11,11 +11,11 @@ topic file your task touches, not all of them.
 
 | field | value |
 |---|---|
-| project | `dsh-gitea` |
-| org / repo | `dsh-plugins/dsh-gitea` |
-| origin | `git@git.pvlb.dev:dsh-plugins/dsh-gitea.git` |
+| project | `dsh-fortea` |
+| org / repo | `dsh-plugins/dsh-fortea` |
+| origin | `git@git.pvlb.dev:dsh-plugins/dsh-fortea.git` |
 | knowledge repo | `git@git.pvlb.dev:agentic/dsh-gitea.git` (cloned as `AGENTS.d/`) |
-| package | `npm:dsh-gitea`, `forgejo:dsh-plugins/dsh-gitea` |
+| package | `npm:dsh-fortea`, `forgejo:dsh-plugins/dsh-fortea` |
 
 ## AGENTS.d — the private knowledge repo, not part of this repo
 
@@ -53,7 +53,7 @@ over the house rules below once it exists.
 ## Orientation — pvlb.dev
 
 This repo lives on the pvlb.dev forge:
-<https://git.pvlb.dev/dsh-plugins/dsh-gitea> and is the **deployment fork** of
+<https://git.pvlb.dev/dsh-plugins/dsh-fortea> and is the **deployment fork** of
 the upstream plugin (branch `master`; upstream is watch-only).
 
 Before starting, read the bootcamp page:

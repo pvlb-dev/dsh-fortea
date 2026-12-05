@@ -37,11 +37,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://git.pvlb.dev/dsh-plugins/dsh-gitea.git"
+    "url": "git+https://git.pvlb.dev/dsh-plugins/dsh-fortea.git"
   },
-  "homepage": "https://git.pvlb.dev/dsh-plugins/dsh-gitea#readme",
+  "homepage": "https://git.pvlb.dev/dsh-plugins/dsh-fortea#readme",
   "bugs": {
-    "url": "https://git.pvlb.dev/dsh-plugins/dsh-gitea/issues"
+    "url": "https://git.pvlb.dev/dsh-plugins/dsh-fortea/issues"
   },
   "license": "MIT",
   "publishConfig": {

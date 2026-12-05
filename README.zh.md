@@ -6,7 +6,7 @@
 
 **Gitea/Forgejo，在你的 DeepSeek Harness 会话中驱动。**
 
-主仓库：[pvlb.dev/dsh-plugins/dsh-gitea](https://git.pvlb.dev/dsh-plugins/dsh-gitea/)
+主仓库：[pvlb.dev/dsh-plugins/dsh-fortea](https://git.pvlb.dev/dsh-plugins/dsh-fortea/)
 
 96 个一等工具 · 可按预设切换的工具面 · 设置页 · 实时 Git 状态徽标
 
@@ -96,13 +96,13 @@ DSH 会自行应用新的 profile —— 在 web profile 中 HMR 会监听 bundl
 滚动 `master`：
 
 ```bash
-dsh plugin --profile web add https://git.pvlb.dev/dsh-plugins/dsh-gitea.git
+dsh plugin --profile web add https://git.pvlb.dev/dsh-plugins/dsh-fortea.git
 ```
 
 固定到某个 release tag：
 
 ```bash
-dsh plugin --profile web add https://git.pvlb.dev/dsh-plugins/dsh-gitea.git#v0.8.4
+dsh plugin --profile web add https://git.pvlb.dev/dsh-plugins/dsh-fortea.git#v0.8.4
 ```
 
 `.git` 后缀才会让 pnpm 把这个 URL 当作 git 仓库。没有它，URL 会被当作

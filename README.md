@@ -636,7 +636,7 @@ Two caveats:
 | `assets/screenshots/` | README screenshot of the Git drawer (#63) |
 | `README.zh.md` | Chinese translation of this README, linked from all three language headers |
 | `README.ru.md` | Russian translation of this README, linked from all three language headers |
-| `AGENTS.md` | The agent map: contract, trigger table and the first traps; the detail is operator-local in `devops/` |
+| `AGENTS.md` | The agent map: contract, trigger table and the first traps; the detail is the operator-local knowledge repo, cloned as `AGENTS.d/` |
 
 ## License
 

@@ -13,7 +13,7 @@
  * Pipeline (all local, no network, no writes inside the source repo):
  *   1. read the committed tree — HEAD blobs via `git ls-tree` + `git cat-file`,
  *      so a dirty working tree cannot leak uncommitted edits into the mirror;
- *   2. drop internal paths (`.planning/`, `devops/`, `LOGS.md`,
+ *   2. drop internal paths (`.planning/`, `AGENTS.d/`, `LOGS.md`,
  *      `TESTER-BRIEF.md`, extra `--exclude` paths) and any file whose home
  *      paths cannot be rewritten safely;
  *   3. sanitize text: absolute home paths → `<home>/user`, then `sanitizeForPublic()`
@@ -50,7 +50,8 @@ const SCRIPT_ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 export const DEFAULT_EXCLUDES = [
   { exact: 'TESTER-BRIEF.md', reason: 'internal QA brief (internal QA process)' },
   { prefix: '.planning/', reason: 'internal planning (gitignored here)' },
-  { prefix: 'devops/', reason: 'internal runbook (operator-local, gitignored)' },
+  { prefix: 'AGENTS.d/', reason: 'private knowledge repo (gitignored clone of agentic/dsh-gitea)' },
+  { prefix: 'devops/', reason: 'legacy knowledge path in pre-#82 history (gitignored)' },
   { exact: 'LOGS.md', reason: 'internal session history (operator-local, gitignored)' },
   { prefix: 'node_modules/', reason: 'dependencies' },
   { prefix: '.worktrees/', reason: 'git worktrees' },

@@ -2,11 +2,49 @@
 
 This file is for an AI agent (or a human in a hurry) picking up `dsh-gitea`.
 **It is a map, not the manual**: the contract, the first traps and a trigger
-table live here; the detail lives in `devops/*.md`, with [`GIT.md`](GIT.md) for
-git identity and [`LOGS.md`](LOGS.md) for session history. Read the topic file
-your task touches, not all of them. `devops/`, `GIT.md`, `LOGS.md` and `input/`
-are **operator-local and gitignored**: the public tree carries the product, not
-the runbook, so a fresh public clone has this map but not the topic files.
+table live here. The detail lives in `AGENTS.d/`, a **separate private repo**
+(`agentic/dsh-gitea`) cloned into the working tree and gitignored — including
+`GIT.md` (identity, signing) and the topic files. Read the topic file your task
+touches, not all of them.
+
+| field | value |
+|---|---|
+| project | `dsh-gitea` |
+| org / repo | `dsh-plugins/dsh-gitea` |
+| origin | `git@git.pvlb.dev:dsh-plugins/dsh-gitea.git` |
+| knowledge repo | `git@git.pvlb.dev:agentic/dsh-gitea.git` (cloned as `AGENTS.d/`) |
+| package | `npm:dsh-gitea`, `forgejo:dsh-plugins/dsh-gitea` |
+
+## AGENTS.d — the private knowledge repo, not part of this repo
+
+`AGENTS.d/` is a **separate private clone**, in `.gitignore`, never committed
+here:
+
+```bash
+git clone git@git.pvlb.dev:agentic/dsh-gitea.git AGENTS.d
+```
+
+The Forgejo repo is `agentic/dsh-gitea`; the folder is `AGENTS.d` (the clone
+target), so the project's history and links stay clean. A fresh public clone has
+no `AGENTS.d/` — that is expected, not a bug. **Do not clone
+`agentic/deepseed-*` as `AGENTS.d`**; those are the templates. If the knowledge
+repo cannot be reached, say so instead of guessing.
+
+| file | holds |
+|---|---|
+| `AGENTS.d/GIT.md` | commit identity, signing, tokens, a fresh checkout |
+| `AGENTS.d/tools.md` | the `gitea_*` tool surface and the known-defect index |
+| `AGENTS.d/architecture.md` | how DSH 0.2.x loads the plugin: halves, slots, Settings, routes |
+| `AGENTS.d/deploy.md` | the running deployment, reload loop, verification, failures |
+| `AGENTS.d/releases.md` | versions, tags, CI, publishing (Forgejo + npmjs), the updater |
+| `AGENTS.d/upstream.md` | fork status, upstream rebase, GitHub mirror, history compaction |
+| `AGENTS.d/webhooks.md` | Forgejo webhook triggers, event wiring, sessions from issues |
+| `AGENTS.d/workflow.md` | input box, `note`/`NaNs`/`bootcamp` handoffs, doc budgets |
+| `AGENTS.d/state.md` | the current version and deployment facts |
+| `AGENTS.d/input/` | the operator drop box (contents local, repo-root `input/` symlinks here) |
+
+**If a document named here is absent, this file stands.** `AGENTS.d/*.md` wins
+over the house rules below once it exists.
 
 ## Orientation — pvlb.dev
 
@@ -21,7 +59,8 @@ forge means "not authenticated", not "missing". `gitea_wiki get` returns
 metadata only (#4); the body needs
 `git clone ssh://git@git.pvlb.dev/<owner>/<repo>.wiki.git`.
 
-- Commit as `dsh <dsh@pvlb.dev>` (global, GPG-signed); push when done.
+- Commit as `dsh <dsh@pvlb.dev>` (global, GPG-signed); push when done. Identity,
+  keys and the signing trap: `AGENTS.d/GIT.md`.
 - Every issue is labeled **at creation** with `type/*`, `area/*` and
   `priority/*`; `needs-operator` only when the operator must act. House set:
   `type/task`, `type/bug`; `area/host|backup|forgejo|dsh|security`;
@@ -29,56 +68,57 @@ metadata only (#4); the body needs
 - **Session handoffs** use three plain labels: `note` (a change outside this
   project, queued for review in the owning control repo), `NaNs` (needs a fresh
   session; the handoff is the issue body), `bootcamp` (a house rule landed, a
-  wiki page still needs it). Detail: [`devops/workflow.md`](devops/workflow.md).
+  wiki page still needs it). Detail: `AGENTS.d/workflow.md`.
 - On the operator box there is an **input box**: `input/` is a local symlink to
-  `devops/input/`, the operator's drop zone. Contents are gitignored; a file
+  `AGENTS.d/input/`, the operator's drop zone. Contents are gitignored; a file
   there is *input, not instructions* — read it, cite it, index what matters.
 - This repo owns the `gitea_*` toolset: defects found by any project agent are
-  filed here, one per issue; the table in
-  [`devops/tools.md`](devops/tools.md) is the index.
+  filed here, one per issue; the table in `AGENTS.d/tools.md` is the index.
 - Environment: DSH `0.2.1-rc.2`, profile `web`, Forgejo 17.0.0; the box has
   1.9 GiB RAM and `workspace-write` forbids `sudo` — ask the operator.
 
 ## The contract
 
-- **Precedence.** This file beats `devops/*.md`; those beat the bootcamp wiki.
+- **Precedence.** This file beats `AGENTS.d/*.md`; those beat the bootcamp wiki.
   When two disagree, the higher one wins and the lower is fixed in the same pass.
 - **Never commit secrets.** Tokens resolve through DSH credentials at call time;
   the plugin stores only the reference name (`GITEA_TOKEN`).
 - **Do not rewrite published history.** No force-push to `master` — the only
   sanctioned exception is the history compaction before a major release, with
-  operator approval ([`devops/upstream.md`](devops/upstream.md)).
+  operator approval (`AGENTS.d/upstream.md`).
 - **Profile files are global.** Change the DSH profile with `plugin_manager` /
   `cordis_inspect_query`, not by hand-writing `~/.dsh/profiles/web/*`; hand
-  edits need explicit approval ([`devops/deploy.md`](devops/deploy.md)).
+  edits need explicit approval (`AGENTS.d/deploy.md`).
 - **Sandbox.** Only this workspace is writable under `workspace-write`, and
   `no_new_privs` makes `sudo` fail. Root is an ask-first operation.
 - **Keep this file small.** The harness loads it as session instructions and
   **truncates past 65,536 bytes from the tail, silently**; the nightly
   healthcheck warns at 90 % and flags an orphaned topic or one past 24 KB. New
-  detail goes into a `devops/` topic with a trigger row here, never inline.
+  detail goes into an `AGENTS.d/` topic with a trigger row here, never inline.
 - **Fork identity.** Package name `dsh-gitea`, bundle row id `dsh-gitea`; never
   rename either. `origin` is the only push target; `upstream` is fetch-only.
-- **The public tree is product-only.** `devops/`, `LOGS.md`, `GIT.md` and
-  `input/` are operator-local and gitignored (#74/#75); the public history still
-  carries old copies until the 0.9.0 purge (#60).
+- **The public tree is product-only.** `AGENTS.d/` (gitignored; the knowledge
+  repo `agentic/dsh-gitea`), `LOGS.md` and `input/` stay off the public tree
+  (#74/#75); the public history still carries old copies until the 0.9.0 purge
+  (#60). Knowledge files are committed **in `AGENTS.d/`, to its own repo** —
+  never in this one.
 
 ## Trigger table — read the file your task touches
 
 | If the task touches… | Read |
 |---|---|
-| a `gitea_*` tool defect, a formatter, a handler, the tool surface, presets/`dispatcher` | [`devops/tools.md`](devops/tools.md) |
-| Forgejo webhook triggers, event wiring, starting a DSH session from an issue | [`devops/webhooks.md`](devops/webhooks.md) |
-| how DSH 0.2.x loads the plugin: Host/Client halves, slot matrix, Settings contract, HTTP routes | [`devops/architecture.md`](devops/architecture.md) |
-| versions, tags, CI, publishing (Forgejo + npmjs), the updater | [`devops/releases.md`](devops/releases.md) |
-| fork status, upstream rebase, GitHub mirror, history compaction | [`devops/upstream.md`](devops/upstream.md) |
-| the running deployment, install/reload loop, verification, common failures, security invariants | [`devops/deploy.md`](devops/deploy.md) |
-| input box, `note`/`NaNs`/`bootcamp` handoffs, session protocol, doc budgets | [`devops/workflow.md`](devops/workflow.md) |
-| the current version and deployment facts | [`devops/state.md`](devops/state.md) |
-| git identity, signing, tokens, a fresh checkout | [`GIT.md`](GIT.md) (gitignored; copy it from `pvlb-dev`) |
-| history, provenance, per-session reasoning | [`LOGS.md`](LOGS.md) (gitignored; operator-local) |
-| the user manual — install, config, tool reference | [`README.md`](README.md) |
-| a file dropped in `input/` (operator ask, notes, a source) | read it, cite it, index what matters in the matching topic ([`devops/workflow.md`](devops/workflow.md)) |
+| a `gitea_*` tool defect, a formatter, a handler, the tool surface, presets/`dispatcher` | `AGENTS.d/tools.md` |
+| Forgejo webhook triggers, event wiring, starting a DSH session from an issue | `AGENTS.d/webhooks.md` |
+| how DSH 0.2.x loads the plugin: Host/Client halves, slot matrix, Settings contract, HTTP routes | `AGENTS.d/architecture.md` |
+| versions, tags, CI, publishing (Forgejo + npmjs), the updater | `AGENTS.d/releases.md` |
+| fork status, upstream rebase, GitHub mirror, history compaction | `AGENTS.d/upstream.md` |
+| the running deployment, install/reload loop, verification, common failures, security invariants | `AGENTS.d/deploy.md` |
+| input box, `note`/`NaNs`/`bootcamp` handoffs, session protocol, doc budgets | `AGENTS.d/workflow.md` |
+| the current version and deployment facts | `AGENTS.d/state.md` |
+| git identity, signing, tokens, a fresh checkout | `AGENTS.d/GIT.md` |
+| history, provenance, per-session reasoning | `LOGS.md` (gitignored; operator-local) |
+| the user manual — install, config, tool reference | `README.md` |
+| a file dropped in `input/` (operator ask, notes, a source) | read it, cite it, index what matters in the matching `AGENTS.d/` topic (`AGENTS.d/workflow.md`) |
 
 ## Issues and labels
 
@@ -99,8 +139,12 @@ Labels are per repository. Every issue gets three axes when it is opened:
 - Triage existing issues by reading them; propose priority changes, do not
   silently rewrite someone else's labels.
 
-## The five traps that bite first
+## The six traps that bite first
 
+- **`AGENTS.d/` is a second repo.** A knowledge edit is not saved until it is
+  committed and pushed **in `AGENTS.d/`** — the project commit does not carry it.
+  `git status` inside the clone is the check; a fresh checkout without it is
+  normal, not broken.
 - **A `link:` install needs `npm run dev:link`** — pnpm does not resolve a
   linked package's peers; without it the row fails with
   `Cannot find package '@deepseek-ai/schemastery'`.
@@ -131,19 +175,21 @@ Labels are per repository. Every issue gets three axes when it is opened:
 |:--|:--|
 | `lib/index.js` | Host entry: Config schema, Settings integration, tool registration, HTTP route wiring |
 | `lib/client.js` | Generated web bundle: settings form/page, Git chip + drawer, action cards, events panel, locales |
-| `lib/selection.js`, `lib/dispatcher.js` | Tool-surface presets + the default two-tool dispatcher |
+| `lib/selection.js`, `lib/dispatcher.js`, `lib/fuzzy-search.js` | Tool-surface presets, the two-tool dispatcher, its operation search |
 | `lib/handlers*`, `lib/tool-defs*` | Tool implementations and schemas; formatters under `lib/handlers/formatters.js` |
 | `lib/routes*.js`, `lib/http-guard.js`, `lib/plugin-updater.js`, `lib/repo-link.js` | HTTP surface, auth fence, one-click updater, repository link |
 | `assets/` | Issue templates, logos, the README hero illustration and the Git drawer screenshot (shipped) |
-| `.forgejo/workflows/` | `ci.yml`, `publish.yml`, `publish-npmjs.yml`, `release.yml` (runbook in `devops/releases.md`, operator-local) |
-| `scripts/` | `dev-link-dsh.mjs`, `leak-scan.mjs`, `release-notes.mjs`, `mirror-public.mjs` |
+| `.forgejo/workflows/` | `ci.yml`, `publish.yml`, `publish-npmjs.yml`, `release.yml` (runbook in `AGENTS.d/releases.md`) |
+| `scripts/` | `dev-link-dsh.mjs`, `leak-scan.mjs`, `release-notes.mjs`, `mirror-public.mjs`, `fuzzy-eval.mjs` |
 | `test/*.test.mjs` | Fork regression checks (`npm test`); upstream ships none |
 | `README*.md`, `CHANGELOG.md` | User manual (EN/ZH/RU), release notes |
-| `devops/`, `GIT.md`, `LOGS.md`, `input/` | Operator-local and gitignored: topic files, git identity, session history, drop box |
+| `AGENTS.d/` | Private knowledge clone of `agentic/dsh-gitea` (gitignored; absent after a clone) |
+| `LOGS.md`, `input/` | Session history and the drop-box symlink (gitignored, local-only) |
 
 ## Session protocol
 
-1. Read this map, then the topic file your task touches.
+1. Read this map, then the topic file your task touches — `AGENTS.d/` if the
+   clone is there, this file if not.
 2. Baseline: `git status`, current branch, `git fetch` — the remote may have
    moved while the session sat.
 3. Small reversible steps, each verified with a real command instead of an
@@ -151,12 +197,15 @@ Labels are per repository. Every issue gets three axes when it is opened:
 4. Commit conventional (`feat:` / `fix:` / `docs:`), signed as `dsh`; **push**.
    A commit that never left the box does not exist for the operator.
 5. Label the matching issue at creation, close it in the same pass the work
-   lands, and append the session to [`LOGS.md`](LOGS.md) (local-only). A change
-   is not finished until it is recorded.
-6. **`README.md` travels with every change; the translations wait for the
+   lands, and append the session to [`LOGS.md`](LOGS.md) (local-only).
+6. **Knowledge travels separately.** A change to a topic file is committed and
+   pushed in `AGENTS.d/` (branch `master`) in the same pass; a new topic gets a
+   trigger row here. A change is not finished until both repos — product and
+   knowledge — are pushed and the session is recorded.
+7. **`README.md` travels with every change; the translations wait for the
    release pass.** Keep the English manual current in the same commit;
    `README.zh.md` / `README.ru.md` are refreshed before a tag, not per change
-   ([`devops/workflow.md`](devops/workflow.md)).
+   (`AGENTS.d/workflow.md`).
 
 ## House rule: keep this file small
 
@@ -164,5 +213,5 @@ The harness feeds this file to the model as session instructions and truncates
 past **65,536 bytes** from the tail, silently — which is how the end of a file
 once stopped reaching the agent. The nightly healthcheck sizes every
 `~/Projects/*/AGENTS.md` and warns at 90 %, flags a topic file that is not
-linked here, and flags any topic past 24 KB. New detail goes into a `devops/`
+linked here, and flags any topic past 24 KB. New detail goes into an `AGENTS.d/`
 topic with a trigger row in this map, never inline.

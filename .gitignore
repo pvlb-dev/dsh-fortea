@@ -9,13 +9,11 @@ credentials.yaml
 *.log
 .worktrees/
 
-# Machine-local instructions (identity, signing, tokens): the bootcamp ships a
-# portable GIT.md; copy it in, never commit it. See AGENTS.md.
-GIT.md
+# The private knowledge repo: a separate clone of agentic/dsh-gitea (git
+# identity, signing, runbooks, drop box). Deliberately not part of this tree —
+# `git clone git@git.pvlb.dev:agentic/dsh-gitea.git AGENTS.d`. See AGENTS.md.
+AGENTS.d/
 
-# Operator-local workflow: the `devops/` runbooks, the session history
-# (`LOGS.md`) and the input drop box stay on this box. The public tree is the
-# product, not our operations manual; AGENTS.md describes the local-only paths.
-devops/
+# Session history and the input drop box stay on this box.
 LOGS.md
 /input

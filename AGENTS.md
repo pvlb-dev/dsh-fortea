@@ -3,9 +3,11 @@
 This file is for an AI agent (or a human in a hurry) picking up `dsh-gitea`.
 **It is a map, not the manual**: the contract, the first traps and a trigger
 table live here. The detail lives in `AGENTS.d/`, a **separate private repo**
-(`agentic/dsh-gitea`) cloned into the working tree and gitignored — including
-`GIT.md` (identity, signing) and the topic files. Read the topic file your task
-touches, not all of them.
+(`agentic/dsh-gitea`) cloned into the working tree and gitignored. It carries
+everything that serves management rather than the product: `GIT.md` (identity,
+signing), the topic files, the session history (`LOGS.md`) and the planning
+notes (`.planning/`). The tools are open source; this workflow is not. Read the
+topic file your task touches, not all of them.
 
 | field | value |
 |---|---|
@@ -41,6 +43,8 @@ repo cannot be reached, say so instead of guessing.
 | `AGENTS.d/webhooks.md` | Forgejo webhook triggers, event wiring, sessions from issues |
 | `AGENTS.d/workflow.md` | input box, `note`/`NaNs`/`bootcamp` handoffs, doc budgets |
 | `AGENTS.d/state.md` | the current version and deployment facts |
+| `AGENTS.d/LOGS.md` | the session history: what broke, what changed, how it was verified |
+| `AGENTS.d/.planning/` | working plans (mirror plan, bootcamp shipping) |
 | `AGENTS.d/input/` | the operator drop box (contents local, repo-root `input/` symlinks here) |
 
 **If a document named here is absent, this file stands.** `AGENTS.d/*.md` wins
@@ -97,11 +101,12 @@ metadata only (#4); the body needs
   detail goes into an `AGENTS.d/` topic with a trigger row here, never inline.
 - **Fork identity.** Package name `dsh-gitea`, bundle row id `dsh-gitea`; never
   rename either. `origin` is the only push target; `upstream` is fetch-only.
-- **The public tree is product-only.** `AGENTS.d/` (gitignored; the knowledge
-  repo `agentic/dsh-gitea`), `LOGS.md` and `input/` stay off the public tree
-  (#74/#75); the public history still carries old copies until the 0.9.0 purge
-  (#60). Knowledge files are committed **in `AGENTS.d/`, to its own repo** —
-  never in this one.
+- **The public tree is product-only.** Everything that serves management —
+  runbooks, identity, session history, planning — lives in `AGENTS.d/`, the
+  gitignored clone of `agentic/dsh-gitea`; the only local path outside it is
+  the `input/` symlink. The public history still carries old copies until the
+  0.9.0 purge (#60). Knowledge is committed **in `AGENTS.d/`, to its own repo**
+  — never in this one.
 
 ## Trigger table — read the file your task touches
 
@@ -116,7 +121,8 @@ metadata only (#4); the body needs
 | input box, `note`/`NaNs`/`bootcamp` handoffs, session protocol, doc budgets | `AGENTS.d/workflow.md` |
 | the current version and deployment facts | `AGENTS.d/state.md` |
 | git identity, signing, tokens, a fresh checkout | `AGENTS.d/GIT.md` |
-| history, provenance, per-session reasoning | `LOGS.md` (gitignored; operator-local) |
+| history, provenance, per-session reasoning | `AGENTS.d/LOGS.md` |
+| a plan, a shipping decision, a mirror snapshot | `AGENTS.d/.planning/` |
 | the user manual — install, config, tool reference | `README.md` |
 | a file dropped in `input/` (operator ask, notes, a source) | read it, cite it, index what matters in the matching `AGENTS.d/` topic (`AGENTS.d/workflow.md`) |
 
@@ -183,8 +189,8 @@ Labels are per repository. Every issue gets three axes when it is opened:
 | `scripts/` | `dev-link-dsh.mjs`, `leak-scan.mjs`, `release-notes.mjs`, `mirror-public.mjs`, `fuzzy-eval.mjs` |
 | `test/*.test.mjs` | Fork regression checks (`npm test`); upstream ships none |
 | `README*.md`, `CHANGELOG.md` | User manual (EN/ZH/RU), release notes |
-| `AGENTS.d/` | Private knowledge clone of `agentic/dsh-gitea` (gitignored; absent after a clone) |
-| `LOGS.md`, `input/` | Session history and the drop-box symlink (gitignored, local-only) |
+| `AGENTS.d/` | Private knowledge clone of `agentic/dsh-gitea` (gitignored; absent after a clone): topics, `GIT.md`, `LOGS.md`, `.planning/`, `input/` |
+| `input/` | Symlink into `AGENTS.d/input/`, the drop box (gitignored) |
 
 ## Session protocol
 
@@ -197,7 +203,7 @@ Labels are per repository. Every issue gets three axes when it is opened:
 4. Commit conventional (`feat:` / `fix:` / `docs:`), signed as `dsh`; **push**.
    A commit that never left the box does not exist for the operator.
 5. Label the matching issue at creation, close it in the same pass the work
-   lands, and append the session to [`LOGS.md`](LOGS.md) (local-only).
+   lands, and append the session to [`AGENTS.d/LOGS.md`](AGENTS.d/LOGS.md).
 6. **Knowledge travels separately.** A change to a topic file is committed and
    pushed in `AGENTS.d/` (branch `master`) in the same pass; a new topic gets a
    trigger row here. A change is not finished until both repos — product and

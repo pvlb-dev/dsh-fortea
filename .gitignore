@@ -5,7 +5,6 @@ node_modules/
 *.key
 *.crt
 credentials.yaml
-.planning/
 *.log
 .worktrees/
 
@@ -14,6 +13,6 @@ credentials.yaml
 # `git clone git@git.pvlb.dev:agentic/dsh-gitea.git AGENTS.d`. See AGENTS.md.
 AGENTS.d/
 
-# Session history and the input drop box stay on this box.
-LOGS.md
+# The input drop box is a symlink into the clone; the contents are ignored
+# there (AGENTS.d/.gitignore), this line keeps the link out of the tree.
 /input

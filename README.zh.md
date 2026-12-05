@@ -500,7 +500,9 @@ DeepSeek Harness 部署上，并带上它需要的修复和部署粘合代码。
 `@goodandready/dsh-gitea`，而在 npm 上搜索 `dsh-gitea` 会先找到本 fork。
 `dsh-fortea` 是同一个插件，用自己的名字。已有安装继续可用（旧包仍在，并标记为
 deprecated）；新安装使用 `dsh-fortea`。**插件 id `dsh-gitea` 与 HTTP 命名空间
-`/dsh-gitea/*` 保持不变** —— 配置、webhook URL 和 profile 行都无需迁移。
+`/dsh-gitea/*` 保持不变** —— 已保存的配置和 webhook URL 无需迁移。手写的
+profile 行（本部署就有）只需把 `name:` 指向 `dsh-fortea`；行 id 和所有配置值
+都不变。
 
 **上游是观察对象，不是开发目标。** 它的公开 GitHub 树由作者的私有源码仓库
 生成 —— 每个提交都是 `chore(publish): sanitized tree from <sha>` —— 所以针对

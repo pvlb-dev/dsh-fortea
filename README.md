@@ -552,8 +552,10 @@ upstream publishes as `@goodandready/dsh-gitea` — and searching npm for
 `dsh-gitea` returned this fork first. `dsh-fortea` is the same plugin under its
 own name. Existing installs keep working (the old package stays published and is
 marked deprecated); new installs use `dsh-fortea`. The **plugin id `dsh-gitea`
-and the HTTP namespace `/dsh-gitea/*` are unchanged** — configuration, webhook
-URLs and profile rows need no migration.
+and the HTTP namespace `/dsh-gitea/*` are unchanged** — saved configuration and
+webhook URLs need no migration. A hand-written profile row (this deployment has
+one) only has to point its `name:` at `dsh-fortea`; the row id and every config
+value stay.
 
 **Upstream is watched, not developed against.** Its public GitHub tree is
 generated from the author's private source repo — every commit is

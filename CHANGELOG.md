@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.10] - 2026-12-05
 
 ### #77 — the dispatcher description loses the operation catalog
 
@@ -20,6 +20,22 @@
   `npm run eval:fuzzy` reports 8,804 B → 690 B and recall@1 100 % on the dev and
   holdout task sets. The `fuzzyDispatcher` spike flag is gone — this is the
   behaviour of `preset: dispatcher` (the default); `preset: full` is unchanged.
+
+### #83–#86 — hub, webhook and executor hardening, ported from the upstream review
+
+- **#83** `POST /dsh-gitea/hub` could hang: the body was read after
+  `resolveToken`, and `readBody()` then subscribed to events that had already
+  fired. The body is read before any await, `readBody()` resolves an ended
+  stream, and the handler is imported statically.
+- **#84** the hub now honors a request-supplied `cwd` only when an agent session
+  has that repository pinned (`isPinnedRepoDir`); anything else answers
+  `403 untrusted_cwd` instead of running `git commit`/`push`/`worktree` there.
+- **#85** the webhook endpoint records only valid signatures (rejected payloads
+  no longer evict the replay ring), rejects a declared body over 1 MB with 413
+  before buffering, and rate-limits a source to 60 requests/minute (429).
+- **#86** new `lib/exec-compat.js` accepts callback- and promise-shaped
+  executors, so `gitea_worktrees action: git_graph` and
+  `gitea_suggest_reviewers` cannot hang on a promise-only host executor.
 
 ## [0.8.9] - 2026-10-30
 

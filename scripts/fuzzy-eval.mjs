@@ -16,7 +16,7 @@
  */
 import { TOOL_DEFS } from '../lib/tool-defs.js'
 import { buildFuzzyDescription, rankOperations, resolveQuery, summarizeDef } from '../lib/fuzzy-search.js'
-import { ADVERSARIAL, HOLDOUT, TASKS } from './fuzzy-tasks.mjs'
+import { ADVERSARIAL, HOLDOUT, TASKS, TYPOS } from './fuzzy-tasks.mjs'
 
 const verbose = process.argv.includes('--verbose')
 
@@ -83,7 +83,8 @@ for (const mode of MODES) {
   const dev = summarize(evaluate(TASKS, mode.options))
   const held = summarize(evaluate(HOLDOUT, mode.options))
   const adversarial = summarize(evaluate(ADVERSARIAL, mode.options))
-  results.push({ mode, dev, held, adversarial })
+  const typos = summarize(evaluate(TYPOS, mode.options))
+  results.push({ mode, dev, held, adversarial, typos })
   const fmt = (s) => `rank@1 ${(s.recall1 * 100).toFixed(1)} % · resolved@1 ${(s.resolved1 * 100).toFixed(1)} % `
     + `· asked@1 ${(s.asked1 * 100).toFixed(1)} % · confident-wrong ${s.wrong}`
   console.log(`\n${mode.name}`)
@@ -91,10 +92,11 @@ for (const mode of MODES) {
   console.log(`  holdout (${HOLDOUT.length}):   ${fmt(held)}`)
   console.log(`  adversarial (${ADVERSARIAL.length}): ${fmt(adversarial)}`
     + ` · no-match ${(adversarial.negativesOk * 100).toFixed(0)} %`)
+  console.log(`  typos (${TYPOS.length}):       ${fmt(typos)}`)
 }
 
 console.log()
-const allRows = results.flatMap(({ mode, dev, held, adversarial }) => [dev, held, adversarial]
+const allRows = results.flatMap(({ mode, dev, held, adversarial, typos }) => [dev, held, adversarial, typos]
   .flatMap((summary) => summary.expected.map((row) => ({ mode: mode.name, row }))))
 for (const { mode, row } of allRows) {
   if (row.hit3) continue
@@ -103,9 +105,9 @@ for (const { mode, row } of allRows) {
 }
 
 if (verbose) {
-  for (const { mode, dev, held, adversarial } of results) {
+  for (const { mode, dev, held, adversarial, typos } of results) {
     console.log(`\nAll tasks — ${mode.name}:`)
-    for (const row of [...dev.expected, ...held.expected, ...adversarial.expected]) {
+    for (const row of [...dev.expected, ...held.expected, ...adversarial.expected, ...typos.expected]) {
       const mark = row.resolved ? 'ok  ' : row.asked ? 'ask ' : row.hit3 ? 'top3' : 'MISS'
       const want = row.task.expect || '(no match)'
       console.log(`${mark}  ${row.task.ask}  ->  ${row.resolution.kind} ${row.resolution.def?.name || row.top || 'none'}  [want ${want}]`)

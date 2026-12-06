@@ -120,6 +120,25 @@ test('the subset gate does not make unrelated asks confident (#77 research)', ()
   }
 })
 
+test('a one-edit typo resolves with the subset gate (#77 research)', () => {
+  const cases = [
+    ['commnt on PR 17', 'fortea_pr_comment'],
+    ['dploy keys', 'fortea_deploy_keys'],
+    ['notificatons', 'fortea_notifications'],
+  ]
+  for (const [ask, expected] of cases) {
+    const gated = resolveQuery(TOOL_DEFS, ask, { subsetGate: true })
+    assert.equal(gated.kind, 'confident', ask)
+    assert.equal(gated.def.name, expected)
+  }
+})
+
+test('the typo fallback ignores short words and unrelated asks (#77 research)', () => {
+  for (const ask of ['book a flight to Rome', 'send an email to alice', 'what is the weather in Vienna']) {
+    assert.notEqual(resolveQuery(TOOL_DEFS, ask, { subsetGate: true }).kind, 'confident', ask)
+  }
+})
+
 test('the pre-0.10 `gitea_*` names still resolve (migration window)', () => {
   const legacy = resolveQuery(TOOL_DEFS, 'gitea_pr_merge')
   assert.equal(legacy.kind, 'exact')

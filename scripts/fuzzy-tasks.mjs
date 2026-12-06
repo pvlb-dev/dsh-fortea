@@ -98,10 +98,6 @@ const adversarial = [
   { ask: 'open a new PR for branch feature/x', expect: 'fortea_pr_create' },
   { ask: 'list reviews on PR 5', expect: 'fortea_pr_reviews' },
   { ask: 'show me the labels of issue 3', expect: 'fortea_labels' },
-  { ask: 'merg PR 9', expect: 'fortea_pr_merge' },
-  { ask: 'clos issue 42', expect: 'fortea_issue_close' },
-  { ask: 'list lables', expect: 'fortea_labels' },
-  { ask: 'rebase onto main', expect: 'fortea_pr_rebase' },
   { ask: 'write a poem about the sea', expect: null },
   { ask: 'book a flight to Rome', expect: null },
   { ask: 'send an email to alice', expect: null },
@@ -109,3 +105,18 @@ const adversarial = [
 ]
 
 export const ADVERSARIAL = adversarial
+
+/**
+ * Typos: one edit away from a vocabulary term. Longer tokens only (the typo
+ * fallback ignores shorter ones as noise), and measured as their own set so a
+ * miss here does not distort the noise metrics.
+ */
+export const TYPOS = [
+  { ask: 'commnt on PR 17', expect: 'fortea_pr_comment' },
+  { ask: 'dploy keys', expect: 'fortea_deploy_keys' },
+  { ask: 'merg PR 9', expect: 'fortea_pr_merge' },
+  { ask: 'clos issue 42', expect: 'fortea_issue_close' },
+  { ask: 'list lables', expect: 'fortea_labels' },
+  { ask: 'notificatons', expect: 'fortea_notifications' },
+  { ask: 'rebase onto main', expect: 'fortea_pr_rebase' },
+]

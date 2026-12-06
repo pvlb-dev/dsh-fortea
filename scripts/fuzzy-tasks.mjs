@@ -102,6 +102,11 @@ const adversarial = [
   { ask: 'book a flight to Rome', expect: null },
   { ask: 'send an email to alice', expect: null },
   { ask: 'what is the weather in Vienna', expect: null },
+  { ask: 'dispatch an email', expect: null },
+  // #98: Gitea "workflow" is Actions. These must reach the CI operation and
+  // not the issue-planning flow.
+  { ask: 'workflow', expect: 'fortea_ci' },
+  { ask: 'dispatch a workflow run on a branch', expect: 'fortea_ci' },
 ]
 
 export const ADVERSARIAL = adversarial

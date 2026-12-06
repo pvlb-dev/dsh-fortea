@@ -139,6 +139,18 @@ test('the typo fallback ignores short words and unrelated asks (#77 research)', 
   }
 })
 
+test('#98: a Gitea workflow ask reaches CI, not the issue-planning flow', () => {
+  for (const ask of ['workflow', 'dispatch a workflow run on a branch', 'fortea_workflow_dispatch']) {
+    const gated = resolveQuery(TOOL_DEFS, ask, { subsetGate: true })
+    assert.equal(gated.kind, 'confident', ask)
+    assert.equal(gated.def.name, 'fortea_ci', ask)
+  }
+  // The planning operation keeps its own words.
+  assert.equal(resolveQuery(TOOL_DEFS, 'issue flow', { subsetGate: true }).def.name, 'fortea_issue_flow')
+  // And the synonym did not turn unrelated asks into CI.
+  assert.notEqual(resolveQuery(TOOL_DEFS, 'dispatch an email', { subsetGate: true }).kind, 'confident')
+})
+
 test('the pre-0.10 `gitea_*` names still resolve (migration window)', () => {
   const legacy = resolveQuery(TOOL_DEFS, 'gitea_pr_merge')
   assert.equal(legacy.kind, 'exact')

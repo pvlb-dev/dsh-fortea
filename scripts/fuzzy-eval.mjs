@@ -5,16 +5,21 @@
  *   node scripts/fuzzy-eval.mjs [--verbose]
  *
  * No model, no network: it measures the part that can be measured
- * deterministically — whether the keyword matcher ranks the intended operation
- * first or in the top three, and how much tool-description payload the mode
- * saves. The on-device half (turns, arg errors, latency) needs a real model and
- * is not this script's job.
+ * deterministically — whether the matcher ranks the intended operation first,
+ * and, separately, whether the confidence gate would actually run it instead of
+ * asking back. The two differ: a tie ranks #1 correctly but resolves as
+ * ambiguous. `resolved@1` is the metric the dispatcher pays for in turns, so it
+ * is reported next to ranked recall.
+ *
+ * `--subset` measures the experimental subset gate (see resolveQuery) instead
+ * of the shipped margin gate.
  */
 import { TOOL_DEFS } from '../lib/tool-defs.js'
 import { buildFuzzyDescription, rankOperations, resolveQuery, summarizeDef } from '../lib/fuzzy-search.js'
-import { HOLDOUT, TASKS } from './fuzzy-tasks.mjs'
+import { ADVERSARIAL, HOLDOUT, TASKS } from './fuzzy-tasks.mjs'
 
 const verbose = process.argv.includes('--verbose')
+
 /**
  * Recorded size of the #51 catalog description (96 lines, one per operation)
  * that the search replaced. Kept as a constant because the builder is gone on
@@ -23,60 +28,99 @@ const verbose = process.argv.includes('--verbose')
 const LEGACY_CATALOG_BYTES = 8804
 const description = buildFuzzyDescription(TOOL_DEFS)
 
-const evaluate = (tasks) => tasks.map((task) => {
-  const resolution = resolveQuery(TOOL_DEFS, task.ask)
+const MODES = [
+  { name: 'margin gate (current)', options: {} },
+  { name: 'subset gate (experiment)', options: { subsetGate: true } },
+]
+
+const evaluate = (tasks, options) => tasks.map((task) => {
+  const resolution = resolveQuery(TOOL_DEFS, task.ask, options)
   const ranked = resolution.ranked.length ? resolution.ranked : rankOperations(TOOL_DEFS, task.ask, { limit: 3 })
   const names = ranked.slice(0, 3).map(({ def }) => def.name)
   const top = names[0] || null
-  const hit1 = task.expect ? top === task.expect : resolution.kind !== 'confident'
-  const hit3 = task.expect ? names.includes(task.expect) : resolution.kind !== 'confident'
-  return { task, resolution, names, top, hit1, hit3 }
+  if (task.expect) {
+    return {
+      task,
+      resolution,
+      names,
+      top,
+      hit1: top === task.expect,
+      hit3: names.includes(task.expect),
+      resolved: resolution.kind === 'confident' && resolution.def?.name === task.expect,
+      asked: resolution.kind === 'ambiguous' && top === task.expect,
+      wrong: resolution.kind === 'confident' && resolution.def?.name !== task.expect,
+    }
+  }
+  // A negative ask must not resolve to an operation.
+  const notConfident = resolution.kind !== 'confident'
+  return { task, resolution, names, top, hit1: notConfident, hit3: notConfident, resolved: notConfident, asked: false, wrong: !notConfident }
 })
 
-const rows = evaluate(TASKS)
-const holdoutRows = evaluate(HOLDOUT)
 const summarize = (rows) => {
   const expected = rows.filter((row) => row.task.expect)
   const negatives = rows.filter((row) => !row.task.expect)
+  const rate = (n, d) => (d === 0 ? 1 : n / d)
+  const count = (predicate) => expected.filter(predicate).length
   return {
     expected,
     negatives,
-    recall1: expected.filter((row) => row.hit1).length / expected.length,
-    recall3: expected.filter((row) => row.hit3).length / expected.length,
-    negativesOk: negatives.length ? negatives.filter((row) => row.hit3).length / negatives.length : 1,
+    recall1: rate(count((row) => row.hit1), expected.length),
+    recall3: rate(count((row) => row.hit3), expected.length),
+    resolved1: rate(count((row) => row.resolved), expected.length),
+    asked1: rate(count((row) => row.asked), expected.length),
+    wrong: count((row) => row.wrong),
+    negativesOk: rate(negatives.filter((row) => row.hit3).length, negatives.length),
   }
 }
-const dev = summarize(rows)
-const held = summarize(holdoutRows)
 
-const descriptionBytes = Buffer.byteLength(description)
 console.log(`dispatcher search — ${TOOL_DEFS.length} operations`)
+const descriptionBytes = Buffer.byteLength(description)
 console.log(`description: ${LEGACY_CATALOG_BYTES.toLocaleString('en-US')} B (recorded #51 catalog) -> ${descriptionBytes} B `
   + `(${Math.round((1 - descriptionBytes / LEGACY_CATALOG_BYTES) * 100)} % smaller)`)
-for (const [label, summary, count] of [['dev', dev, TASKS.length], ['holdout', held, HOLDOUT.length]]) {
-  console.log(`${label}: recall@1 ${(summary.recall1 * 100).toFixed(1)} % · recall@3 ${(summary.recall3 * 100).toFixed(1)} % · `
-    + `no-match ${(summary.negativesOk * 100).toFixed(0)} % (${summary.negatives.length} negatives, ${count} tasks)`)
-}
-console.log()
 
-for (const row of [...rows, ...holdoutRows]) {
-  if (!row.hit3) {
-    const expectedLabel = row.task.expect || '(no match)'
-    console.log(`MISS  ${row.task.ask}\n      want ${expectedLabel}, got ${row.names.join(', ') || 'nothing'}`)
-  }
+const results = []
+for (const mode of MODES) {
+  const dev = summarize(evaluate(TASKS, mode.options))
+  const held = summarize(evaluate(HOLDOUT, mode.options))
+  const adversarial = summarize(evaluate(ADVERSARIAL, mode.options))
+  results.push({ mode, dev, held, adversarial })
+  const fmt = (s) => `rank@1 ${(s.recall1 * 100).toFixed(1)} % · resolved@1 ${(s.resolved1 * 100).toFixed(1)} % `
+    + `· asked@1 ${(s.asked1 * 100).toFixed(1)} % · confident-wrong ${s.wrong}`
+  console.log(`\n${mode.name}`)
+  console.log(`  dev (${TASKS.length}):       ${fmt(dev)}`)
+  console.log(`  holdout (${HOLDOUT.length}):   ${fmt(held)}`)
+  console.log(`  adversarial (${ADVERSARIAL.length}): ${fmt(adversarial)}`
+    + ` · no-match ${(adversarial.negativesOk * 100).toFixed(0)} %`)
+}
+
+console.log()
+const allRows = results.flatMap(({ mode, dev, held, adversarial }) => [dev, held, adversarial]
+  .flatMap((summary) => summary.expected.map((row) => ({ mode: mode.name, row }))))
+for (const { mode, row } of allRows) {
+  if (row.hit3) continue
+  const expectedLabel = row.task.expect || '(no match)'
+  console.log(`MISS  [${mode}] ${row.task.ask}\n      want ${expectedLabel}, got ${row.names.join(', ') || 'nothing'}`)
 }
 
 if (verbose) {
-  console.log('\nAll tasks:')
-  for (const row of [...rows, ...holdoutRows]) {
-    const mark = row.hit1 ? 'ok  ' : row.hit3 ? 'top3' : 'MISS'
-    const want = row.task.expect || '(no match)'
-    console.log(`${mark}  ${row.task.ask}  ->  ${row.top || 'none'}  [want ${want}]`)
-  }
-  console.log('\nTop candidates for the negatives:')
-  for (const row of dev.negatives) {
-    console.log(`  ${row.task.ask}: ${row.names.map((name) => `${name} (${summarizeDef(TOOL_DEFS.find((def) => def.name === name))})`).join(', ') || 'none'}`)
+  for (const { mode, dev, held, adversarial } of results) {
+    console.log(`\nAll tasks — ${mode.name}:`)
+    for (const row of [...dev.expected, ...held.expected, ...adversarial.expected]) {
+      const mark = row.resolved ? 'ok  ' : row.asked ? 'ask ' : row.hit3 ? 'top3' : 'MISS'
+      const want = row.task.expect || '(no match)'
+      console.log(`${mark}  ${row.task.ask}  ->  ${row.resolution.kind} ${row.resolution.def?.name || row.top || 'none'}  [want ${want}]`)
+    }
+    for (const row of [...dev.negatives, ...held.negatives, ...adversarial.negatives]) {
+      console.log(`neg   ${row.task.ask}  ->  ${row.resolution.kind} (must not be confident)`)
+    }
+    console.log('\nTop candidates for the negatives:')
+    for (const row of adversarial.negatives) {
+      const names = row.names.map((name) => `${name} (${summarizeDef(TOOL_DEFS.find((def) => def.name === name))})`)
+      console.log(`  ${row.task.ask}: ${names.join(', ') || 'none'}`)
+    }
   }
 }
 
-process.exitCode = Math.min(dev.recall3, held.recall3) >= 0.9 && Math.min(dev.negativesOk, held.negativesOk) >= 0.9 ? 0 : 1
+const shipped = results[0]
+process.exitCode = Math.min(shipped.dev.recall3, shipped.held.recall3) >= 0.9
+  && Math.min(shipped.dev.negativesOk, shipped.held.negativesOk) >= 0.9 ? 0 : 1

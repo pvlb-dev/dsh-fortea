@@ -83,3 +83,29 @@ export const HOLDOUT = [
   { ask: 'repo analytics', expect: 'fortea_repo_analytics' },
   { ask: 'list deploy keys', expect: 'fortea_deploy_keys' },
 ]
+
+/**
+ * Adversarial asks: the noise a real session carries (numbers, paths, plural
+ * forms) plus typos and non-Gitea asks. Typos are expected to miss until a
+ * similarity fallback exists; they are here to measure that gap, not to pass.
+ */
+const adversarial = [
+  { ask: 'get issue #17', expect: 'fortea_issue_get' },
+  { ask: 'show the file src/app.js at HEAD', expect: 'fortea_repo_contents' },
+  { ask: 'merge pull request 42 from alice/fix', expect: 'fortea_pr_merge' },
+  { ask: 'list the open PRs (not drafts)', expect: 'fortea_pr_list' },
+  { ask: 'is PR #9 mergeable?', expect: 'fortea_pr_merge_status' },
+  { ask: 'open a new PR for branch feature/x', expect: 'fortea_pr_create' },
+  { ask: 'list reviews on PR 5', expect: 'fortea_pr_reviews' },
+  { ask: 'show me the labels of issue 3', expect: 'fortea_labels' },
+  { ask: 'merg PR 9', expect: 'fortea_pr_merge' },
+  { ask: 'clos issue 42', expect: 'fortea_issue_close' },
+  { ask: 'list lables', expect: 'fortea_labels' },
+  { ask: 'rebase onto main', expect: 'fortea_pr_rebase' },
+  { ask: 'write a poem about the sea', expect: null },
+  { ask: 'book a flight to Rome', expect: null },
+  { ask: 'send an email to alice', expect: null },
+  { ask: 'what is the weather in Vienna', expect: null },
+]
+
+export const ADVERSARIAL = adversarial

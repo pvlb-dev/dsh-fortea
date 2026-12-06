@@ -88,6 +88,38 @@ test('a generic word alone is not confidence (#79)', () => {
   assert.equal(resolveQuery(TOOL_DEFS, 'gitea whoami').def.name, 'fortea_whoami')
 })
 
+test('the subset gate resolves a fully named operation over a longer sub-op (#77 research)', () => {
+  const cases = [
+    ['merge PR 9', 'fortea_pr_merge'],
+    ['comment on PR 17: looks good', 'fortea_pr_comment'],
+    ['notification inbox', 'fortea_notifications'],
+  ]
+  for (const [ask, expected] of cases) {
+    assert.equal(resolveQuery(TOOL_DEFS, ask).kind, 'ambiguous', `${ask} is ambiguous without the gate`)
+    const gated = resolveQuery(TOOL_DEFS, ask, { subsetGate: true })
+    assert.equal(gated.kind, 'confident', ask)
+    assert.equal(gated.def.name, expected)
+  }
+})
+
+test('the subset gate keeps name tokens that are stopwords in a query (#77 research)', () => {
+  // `get` is filler in English, but it is the action in pr_get/issue_get.
+  const gated = resolveQuery(TOOL_DEFS, 'get issue #17', { subsetGate: true })
+  assert.equal(gated.kind, 'confident')
+  assert.equal(gated.def.name, 'fortea_issue_get')
+})
+
+test('the subset gate stays ambiguous when two operations are fully named (#77 research)', () => {
+  const gated = resolveQuery(TOOL_DEFS, 'review this PR', { subsetGate: true })
+  assert.equal(gated.kind, 'ambiguous')
+})
+
+test('the subset gate does not make unrelated asks confident (#77 research)', () => {
+  for (const ask of ['book a flight to Rome', 'write a poem about the sea', 'send an email to alice']) {
+    assert.notEqual(resolveQuery(TOOL_DEFS, ask, { subsetGate: true }).kind, 'confident', ask)
+  }
+})
+
 test('the pre-0.10 `gitea_*` names still resolve (migration window)', () => {
   const legacy = resolveQuery(TOOL_DEFS, 'gitea_pr_merge')
   assert.equal(legacy.kind, 'exact')

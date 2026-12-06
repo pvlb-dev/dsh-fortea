@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { buildRepoLink, parseRemoteWebUrl } from '../lib/repo-link.js'
+import { buildRepoLink, parseRemoteWebUrl, redactRemoteUrl } from '../lib/repo-link.js'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const client = readFileSync(join(root, 'lib/client.js'), 'utf8')
@@ -82,8 +82,9 @@ test('#63: the Host sends the repo link with the git snapshot', () => {
   assert.match(routes, /remoteUrl: snap\.remoteUrl \|\| ''/)
   assert.match(routes, /icon: cfg\.repoLinkIcon/)
   assert.match(routes, /snap\.repoLink = buildRepoLink/)
-  // The origin remote is captured by the snapshot builder.
-  assert.match(gitLocal, /remoteUrl,/)
+  // The origin remote is captured by the snapshot builder — and redacted,
+  // because the snapshot is serialized into `/git-status` as a whole.
+  assert.match(gitLocal, /remoteUrl: redactRemoteUrl\(remoteUrl\)/)
 })
 
 test('#63: the client renders the link in the drawer header with both logos', () => {
@@ -118,4 +119,24 @@ test('#63: the icon is a volatile, saved setting with a Forgejo default', () => 
   assert.match(client, /'plugin-config-dsh-gitea-repo-link-icon'/)
   assert.match(client, /repoLink: 'Open repository'/)
   assert.match(client, /repoLink: '打开仓库'/)
+})
+
+test('#97: a credential in the origin never leaves the process', () => {
+  // The shape a credential helper leaves behind: oauth2:<token>@host.
+  assert.equal(
+    redactRemoteUrl('https://oauth2:glpat-secret@git.pvlb.dev/dsh-plugins/dsh-fortea.git'),
+    'https://git.pvlb.dev/dsh-plugins/dsh-fortea.git',
+  )
+  // A plain userinfo is stripped as well; only the host survives.
+  assert.equal(redactRemoteUrl('https://user:pw@host:3005/a/b.git'), 'https://host:3005/a/b.git')
+  assert.equal(redactRemoteUrl('ssh://git@host:2222/o/r.git'), 'ssh://host:2222/o/r.git')
+  // Sub-paths and query strings survive.
+  assert.equal(redactRemoteUrl('https://tok@host/gitea/o/r?x=1'), 'https://host/gitea/o/r?x=1')
+  // scp-like syntax has no password component and no `://`: unchanged.
+  assert.equal(redactRemoteUrl('git@host:o/r.git'), 'git@host:o/r.git')
+  // No userinfo: unchanged.
+  assert.equal(redactRemoteUrl('https://git.pvlb.dev/o/r.git'), 'https://git.pvlb.dev/o/r.git')
+  assert.equal(redactRemoteUrl(''), '')
+  // The tool layers read the origin too; that read is redacted at the source.
+  assert.match(hostEntry, /return redactRemoteUrl\(String\(stdout \|\| ''\)\.trim\(\)\)/)
 })

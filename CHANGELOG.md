@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.10.3] - 2026-12-06
+
+### A token in the git origin no longer reaches the browser
+
+- `buildGitSnapshot` returns `remoteUrl`, and the whole snapshot is serialized
+  into `/git-status`. A checkout made by a credential helper keeps
+  `https://oauth2:TOKEN@host/owner/repo.git` as its origin, so the token went
+  to the browser, the snapshot cache and BroadcastChannel. The same defect
+  shipped upstream in 0.7.55, reported on the merged PR.
+- `redactRemoteUrl` strips the userinfo before the remote leaves the process;
+  the tool layers (`readGitOrigin`) redact at the source too. scp-like remotes
+  and URLs without userinfo pass through unchanged.
+- Tests pin the helper and both call sites.
+
 ## [0.10.2] - 2026-12-05
 
 ### The settings page is called "Fortea"

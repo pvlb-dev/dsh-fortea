@@ -163,9 +163,16 @@ test('#96: a generic name verb does not decide a triage ask', () => {
     assert.equal(labels.kind, 'confident')
     assert.equal(labels.def.name, 'fortea_labels')
   }
-  // A bare generic verb or an unnamed repository proves no operation.
-  for (const ask of ['add', 'run', 'get the repository', 'repo settings']) {
+  // A bare generic verb proves no operation.
+  for (const ask of ['add', 'run']) {
     assert.notEqual(resolveQuery(TOOL_DEFS, ask).kind, 'confident', ask)
+  }
+  // #93/#94: these used to be unnamed; the operations exist now, so the noun
+  // wins and the generic verb does not leak into assignee.
+  for (const [ask, expected] of [['get the repository', 'fortea_repo_get'], ['repo settings', 'fortea_repo_update']]) {
+    const gated = resolveQuery(TOOL_DEFS, ask, { subsetGate: true })
+    assert.equal(gated.kind, 'confident', ask)
+    assert.equal(gated.def.name, expected)
   }
   // The precision gate must not cost the asks that already worked.
   assert.equal(resolveQuery(TOOL_DEFS, 'rerun the failed job').def.name, 'fortea_ci')

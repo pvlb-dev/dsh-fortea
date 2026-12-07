@@ -111,7 +111,7 @@ const adversarial = [
   // names the operation; a repository on its own names none of them.
   { ask: 'set the milestone on issue 4', expect: 'fortea_milestones' },
   { ask: 'set labels on issue 3', expect: 'fortea_labels' },
-  { ask: 'get the repository', expect: null },
+  { ask: 'get the repository', expect: 'fortea_repo_get' },
 ]
 
 export const ADVERSARIAL = adversarial

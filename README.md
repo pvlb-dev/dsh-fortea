@@ -273,7 +273,9 @@ tool plus a default action, so existing prompts and scripts keep working.
 - **`fortea_issue_get`** — one issue, optionally with its comments.
 - **`fortea_issue_create`** — title, body, labels (names or numeric ids),
   assignee and milestone in one call.
-- **`fortea_issue_update`** — edit title, body or state.
+- **`fortea_issue_update`** — edit title, body or state; set or clear the
+  milestone (`milestone` id; `0` or `null` clears); optionally replace the label
+  set with numeric ids (append with `fortea_labels` `action=add_to_issue`).
 - **`fortea_issue_close`** — close an issue in one step.
 - **`fortea_issue_comment`** — add a comment.
 - **`fortea_issue_comments`** — list comments, each flagged `mine: true/false`.

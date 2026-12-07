@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.10.4] - 2026-12-07
+
+### Repository metadata, repository settings, and issue milestones
+
+- **`fortea_repo_get`** and **`fortea_repo_list`** (#93): the metadata and the
+  listing the surface never had — `GET /repos/{owner}/{repo}`,
+  `GET /orgs/{org}/repos` and `GET /user/repos`, with a compact row
+  (`full_name`, `private`, `default_branch`, `clone_url`, `description`,
+  `updated_at`). Both are read-only and need no session repository.
+- **`fortea_repo_update`** (#94): `PATCH /repos/{owner}/{repo}` with a field
+  whitelist (`description`, `private`, `default_branch`, `archived`,
+  `has_issues`, `has_wiki`, `has_pull_requests`), a `confirm: true` gate, and a
+  read-back of the patched repository.
+- **`fortea_issue_update`** (#95): accepts `milestone` and `labels`. A milestone
+  id sets it; `0` or `null` clears it (`EditIssueOption.Milestone` is a
+  `*int64`, so JSON `null` alone is a no-op). Labels are numeric ids and replace
+  the set via `PUT /issues/{index}/labels`; `fortea_labels action=add_to_issue`
+  stays the append path.
+- The surface is **99 canonical tools** (136 names with compatibility aliases);
+  the presets, the counts and the README tables follow.
+
 ## [0.10.3] - 2026-12-06
 
 ### A token in the git origin no longer reaches the browser

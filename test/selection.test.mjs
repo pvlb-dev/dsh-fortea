@@ -47,7 +47,7 @@ test('domain presets are disjoint and cover all canonical tools', () => {
     }
   }
   assert.deepEqual([...seen.keys()].sort(), [...available].sort())
-  assert.equal(available.length, 96)
+  assert.equal(available.length, 99)
 })
 
 test('core is the measured hot path', () => {
@@ -140,9 +140,9 @@ test('deprecated aliases follow the selected canonical set (#48)', () => {
 })
 
 test('describeSelection renders a one-line summary', () => {
-  const line = describeSelection({ preset: 'core', selected: PRESETS.core, availableCount: 96 })
-  assert.equal(line, 'core — 15 of 96 canonical tools')
-  assert.match(describeSelection({ preset: 'full', selected: available, availableCount: 96, legacyAliases: true, aliasCount: 37 }), /37 deprecated aliases/)
+  const line = describeSelection({ preset: 'core', selected: PRESETS.core, availableCount: 99 })
+  assert.equal(line, 'core — 15 of 99 canonical tools')
+  assert.match(describeSelection({ preset: 'full', selected: available, availableCount: 99, legacyAliases: true, aliasCount: 37 }), /37 deprecated aliases/)
 })
 
 // Wiring: the Host must actually use the resolver, and the Config fields must
@@ -191,7 +191,7 @@ test('dispatcher is the default preset in the Host, the client and the resolver 
   assert.equal(DEFAULT_PRESET, 'dispatcher')
   assert.ok(PRESET_NAMES.includes(DEFAULT_PRESET), 'the default must be an accepted preset')
   assert.match(client, /preset: typeof cfg\.preset === 'string' && cfg\.preset \? cfg\.preset : 'dispatcher'/)
-  assert.match(client, /dispatcher \(default: 2 meta-tools covering all 96 operations\)/)
+  assert.match(client, /dispatcher \(default: 2 meta-tools covering all 99 operations\)/)
   // A dispatcher selection resolves to no canonical tools; the surface is the
   // two meta-tools registered by lib/index.js instead.
   assert.deepEqual(resolveSelection({ preset: 'dispatcher', available }).selected, [])

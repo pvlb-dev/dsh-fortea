@@ -107,6 +107,11 @@ const adversarial = [
   // not the issue-planning flow.
   { ask: 'workflow', expect: 'fortea_ci' },
   { ask: 'dispatch a workflow run on a branch', expect: 'fortea_ci' },
+  // #96: a generic name verb (`set`, `get`) must not decide the ask. The noun
+  // names the operation; a repository on its own names none of them.
+  { ask: 'set the milestone on issue 4', expect: 'fortea_milestones' },
+  { ask: 'set labels on issue 3', expect: 'fortea_labels' },
+  { ask: 'get the repository', expect: null },
 ]
 
 export const ADVERSARIAL = adversarial

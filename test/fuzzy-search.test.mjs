@@ -151,6 +151,27 @@ test('#98: a Gitea workflow ask reaches CI, not the issue-planning flow', () => 
   assert.notEqual(resolveQuery(TOOL_DEFS, 'dispatch an email', { subsetGate: true }).kind, 'confident')
 })
 
+test('#96: a generic name verb does not decide a triage ask', () => {
+  for (const options of [{}, { subsetGate: true }]) {
+    // `set` is a name token of issue_set_assignee, but the ask names the
+    // milestone (and the label), so the noun's operation is the answer.
+    const milestone = resolveQuery(TOOL_DEFS, 'set the milestone on issue 4', options)
+    assert.equal(milestone.kind, 'confident')
+    assert.equal(milestone.def.name, 'fortea_milestones')
+    assert.notEqual(milestone.def.name, 'fortea_issue_set_assignee')
+    const labels = resolveQuery(TOOL_DEFS, 'set labels on issue 3', options)
+    assert.equal(labels.kind, 'confident')
+    assert.equal(labels.def.name, 'fortea_labels')
+  }
+  // A bare generic verb or an unnamed repository proves no operation.
+  for (const ask of ['add', 'run', 'get the repository', 'repo settings']) {
+    assert.notEqual(resolveQuery(TOOL_DEFS, ask).kind, 'confident', ask)
+  }
+  // The precision gate must not cost the asks that already worked.
+  assert.equal(resolveQuery(TOOL_DEFS, 'rerun the failed job').def.name, 'fortea_ci')
+  assert.equal(resolveQuery(TOOL_DEFS, 'file a bug about the login timeout').def.name, 'fortea_issue_create')
+})
+
 test('the pre-0.10 `gitea_*` names still resolve (migration window)', () => {
   const legacy = resolveQuery(TOOL_DEFS, 'gitea_pr_merge')
   assert.equal(legacy.kind, 'exact')

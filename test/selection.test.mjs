@@ -47,7 +47,7 @@ test('domain presets are disjoint and cover all canonical tools', () => {
     }
   }
   assert.deepEqual([...seen.keys()].sort(), [...available].sort())
-  assert.equal(available.length, 96)
+  assert.equal(available.length, 97)
 })
 
 test('core is the measured hot path', () => {
@@ -140,9 +140,9 @@ test('deprecated aliases follow the selected canonical set (#48)', () => {
 })
 
 test('describeSelection renders a one-line summary', () => {
-  const line = describeSelection({ preset: 'core', selected: PRESETS.core, availableCount: 96 })
-  assert.equal(line, 'core — 15 of 96 canonical tools')
-  assert.match(describeSelection({ preset: 'full', selected: available, availableCount: 96, legacyAliases: true, aliasCount: 37 }), /37 deprecated aliases/)
+  const line = describeSelection({ preset: 'core', selected: PRESETS.core, availableCount: 97 })
+  assert.equal(line, 'core — 15 of 97 canonical tools')
+  assert.match(describeSelection({ preset: 'full', selected: available, availableCount: 97, legacyAliases: true, aliasCount: 37 }), /37 deprecated aliases/)
 })
 
 // Wiring: the Host must actually use the resolver, and the Config fields must

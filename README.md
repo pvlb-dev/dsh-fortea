@@ -361,7 +361,7 @@ rails an autonomous agent needs.*
 - **`fortea_pr_policy`** — read and validate `.gitea/pr-policy.yml`, optionally
   against a changed-file list.
 
-### Repository and history: branches, tags, files, search — 11 tools
+### Repository and history: branches, tags, files, search — 12 tools
 
 *Everything the agent needs to look at code before it changes code.*
 
@@ -371,6 +371,10 @@ rails an autonomous agent needs.*
   download link) or a directory listing; an empty path lists the root.
 - **`fortea_repo_commits`** — commits for a branch or SHA, with paging.
 - **`fortea_repo_compare`** — compare `base...head`.
+- **`fortea_repo_update`** — edit repository settings (`description`,
+  `private`, `default_branch`, `archived`, `has_issues`, `has_wiki`,
+  `has_pull_requests`) and return the repository as it now reads; requires
+  `confirm: true`.
 - **`fortea_repo_search`** — search repositories on the instance.
 - **`fortea_code_search`** — real `git grep` in the workspace, because the
   Gitea REST API has no server-side code search.

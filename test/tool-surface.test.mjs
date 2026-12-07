@@ -66,7 +66,7 @@ const boot = (config = {}) => {
 const canonical = TOOL_DEFS.map((def) => def.name)
 
 bootTest('default boot advertises the dispatcher surface (0.8.9)', () => {
-  // The Config default is `preset: dispatcher` since 0.8.9; the typed 98-tool
+  // The Config default is `preset: dispatcher` since 0.8.9; the typed 99-tool
   // surface now needs an explicit `preset: full` (see dispatcher.test.mjs).
   const names = boot()
   assert.equal(names.length, 2)
@@ -76,7 +76,7 @@ bootTest('default boot advertises the dispatcher surface (0.8.9)', () => {
 
 bootTest('preset: full advertises the canonical surface and no aliases (#48)', () => {
   const names = boot({ preset: 'full' })
-  assert.equal(names.length, 98)
+  assert.equal(names.length, 99)
   assert.deepEqual(names, canonical, 'full preset keeps TOOL_DEFS order')
   assert.ok(!names.includes('fortea_issue_set_labels'), 'deprecated alias not advertised')
   assert.ok(!names.includes('fortea_repo_branches'))
@@ -85,7 +85,7 @@ bootTest('preset: full advertises the canonical surface and no aliases (#48)', (
 
 bootTest('legacyAliases: true restores the 0.8.4 name set (#48)', () => {
   const names = boot({ preset: 'full', legacyAliases: true })
-  assert.equal(names.length, 135)
+  assert.equal(names.length, 136)
   assert.ok(names.includes('fortea_issue_set_labels'))
   assert.ok(names.includes('fortea_repo_branches'))
   assert.ok(names.includes('fortea_label_list'))

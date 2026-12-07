@@ -8,7 +8,7 @@
 
 Main repo on [pvlb.dev/dsh-plugins/dsh-fortea](https://git.pvlb.dev/dsh-plugins/dsh-fortea/)
 
-98 first-class tools · preset-switchable surface · settings page · live Git status chip
+99 first-class tools · preset-switchable surface · settings page · live Git status chip
 
 [Install](#install) · [Configure](#configure) · [The toolset](#the-toolset) · [Safety](#safety-by-default) · [Development](#development) · [npm](https://www.npmjs.com/package/dsh-fortea)
 
@@ -21,7 +21,7 @@ Main repo on [pvlb.dev/dsh-plugins/dsh-fortea](https://git.pvlb.dev/dsh-plugins/
 ## What it is
 
 `dsh-fortea` connects a DeepSeek Harness session to your own Gitea or Forgejo
-instance: the agent gets 98 first-class, schema-declared tools for issues, pull
+instance: the agent gets 99 first-class, schema-declared tools for issues, pull
 requests, reviews, CI, releases and repositories (by default through the 2-tool
 `dispatcher`, which serves each operation's schema on demand), and you get a
 **Settings → Fortea** page plus a **Git status chip** in the session header.
@@ -158,9 +158,9 @@ fall back to your usual repository.
 
 Every registered tool's schema is bound into every request, so the plugin has a
 preset switch. **The default is `dispatcher`** (since 0.8.9): two meta-tools that
-keep all 98 operations reachable while the always-on payload stays ~1.4 KB
+keep all 99 operations reachable while the always-on payload stays ~1.4 KB
 instead of ~64 KB. Set `preset: full` — in the config or the settings dropdown —
-when you want the 98 typed tools as first-class functions, and narrow further
+when you want the 99 typed tools as first-class functions, and narrow further
 when a workspace only files issues or only reviews pull requests.
 
 ```yaml
@@ -175,14 +175,14 @@ when a workspace only files issues or only reviews pull requests.
 | Preset | Tools | Payload bytes | ≈ tokens |
 |:--|--:|--:|--:|
 | `dispatcher` (default) | 2 | 1,401 | ~0.4k |
-| `full` | 98 | 65,722 | ~17.7k |
+| `full` | 99 | 65,722 | ~17.7k |
 | `core` | 15 | 12,087 | ~3.3k |
 | `issues` | 22 | 16,041 | ~4.3k |
 | `prs` | 27 | 17,480 | ~4.7k |
-| `repos` | 19 | 12,134 | ~3.3k |
+| `repos` | 20 | 12,134 | ~3.3k |
 | `ops` | 30 | 20,067 | ~5.4k |
 | `none` | 0 | 0 | 0 |
-| `full` + `legacyAliases` | 135 | 107,936 | ~29k |
+| `full` + `legacyAliases` | 136 | 107,936 | ~29k |
 
 - `core` is the 15 hot tools; the domain presets are disjoint and their union is
   `full`. `*` is the only wildcard, and a pattern that matches nothing is
@@ -202,7 +202,7 @@ when a workspace only files issues or only reviews pull requests.
   matches the words against the operation names, descriptions and a small
   keyword map, runs the single confident operation, and otherwise answers with
   the closest names, so a second call is cheap. An exact name always resolves
-  first. The 98-line catalog was the payload this surface exists to remove
+  first. The 99-line catalog was the payload this surface exists to remove
   (#77); the description is 690 B and stays under 1 KB. It still says the
   operations are **not separate tools**, because a direct `fortea_issue_list`
   invocation can only fail at the harness level (#67). Configs that already
@@ -241,7 +241,7 @@ when a workspace only files issues or only reviews pull requests.
 
 ## The toolset
 
-**98 first-class tools** (all advertised by the `full` preset — the default
+**99 first-class tools** (all advertised by the `full` preset — the default
 `dispatcher` preset reaches every one of them through its two meta-tools) plus
 **37 compatibility aliases** that are opt-in since 0.8.5. Repository-scoped tools
 take optional `owner`/`repo` (falling back to
@@ -258,7 +258,7 @@ tool plus a default action, so existing prompts and scripts keep working.
 |:--|--:|:--|
 | Plan: issues, labels, milestones | 22 | filing, triage, templates, duplicates, bulk ops, issue → PR |
 | Review and merge | 27 | PRs, inline review with suggestions, merge gates, rebase, stacks, conflicts |
-| Repository and history | 13 | branches, tags, repository metadata, file bodies, commits, compare, search |
+| Repository and history | 14 | branches, tags, repository metadata, file bodies, commits, compare, search |
 | Operations and governance | 17 | health, triage digests, scheduled checks, branch protection, webhooks, org, wiki, users |
 | Local git and worktrees | 7 | worktrees, commit graph, action cards |
 | Ship | 12 | releases, semver and changelogs, CI runs and log analysis, packages, syncs, incidents |
@@ -363,7 +363,7 @@ rails an autonomous agent needs.*
 - **`fortea_pr_policy`** — read and validate `.gitea/pr-policy.yml`, optionally
   against a changed-file list.
 
-### Repository and history: branches, tags, files, search — 13 tools
+### Repository and history: branches, tags, files, search — 14 tools
 
 *Everything the agent needs to look at code before it changes code.*
 
@@ -373,6 +373,10 @@ rails an autonomous agent needs.*
   download link) or a directory listing; an empty path lists the root.
 - **`fortea_repo_commits`** — commits for a branch or SHA, with paging.
 - **`fortea_repo_compare`** — compare `base...head`.
+- **`fortea_repo_update`** — edit repository settings (`description`,
+  `private`, `default_branch`, `archived`, `has_issues`, `has_wiki`,
+  `has_pull_requests`) and return the repository as it now reads; requires
+  `confirm: true`.
 - **`fortea_repo_search`** — search repositories on the instance.
 - **`fortea_repo_get`** — one repository's metadata: private flag, default
   branch, clone URL, description and last update.

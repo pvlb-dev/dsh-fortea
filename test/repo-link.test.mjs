@@ -89,6 +89,8 @@ test('#98: the chip route never enriches with the configured default owner', () 
   assert.match(routes, /parseRemoteRepo\(snap\.remoteUrl/)
   assert.match(routes, /getChipEnrichment\(\{/)
   assert.match(routes, /chipScopeKey\(\{/)
+  assert.match(routes, /owner: identity\.owner/)
+  assert.match(routes, /repo: identity\.repo/)
   assert.doesNotMatch(routes, /owner:\s*cfg\.defaultOwner/)
 })
 

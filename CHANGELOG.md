@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.10.5] - 2026-12-15
+
+### The Git chip no longer polls stale repositories
+
+- **The chip resolves the repository from the checkout's `origin`** (#98). It
+  used `defaultOwner` plus the directory name for its PR/CI/mirror lookup, so a
+  workspace moved from `dsh/*` to `ml-lab/*` kept querying the old owner and
+  generated authenticated 404s every four seconds. A remote on another host is
+  skipped instead of guessed at. `defaultOwner`/`defaultRepo` remain tool
+  defaults (and the link fallback); they no longer choose the chip's lookup.
+- The lookup probes the repository once first and then fetches pulls, actions
+  and push mirrors in parallel, each once. The mirror status reuses those
+  responses instead of asking for `push_mirrors` and the repository again.
+- Enrichment is cached five minutes per repository/branch/head; a `404`
+  (or `401`/`403`) is not retried for an hour. Concurrent chips share one
+  in-flight lookup, and the drawer refresh forces one fresh lookup. Local
+  branch/dirty/ahead/behind polling is unchanged.
+
 ## [0.10.4] - 2026-12-07
 
 ### Repository metadata, repository settings, and issue milestones

@@ -152,7 +152,9 @@ the secret per call, so a new or rotated token applies to the next tool call
 without a restart.
 
 Optional: set `defaultOwner` and `defaultRepo` so tools that omit `owner`/`repo`
-fall back to your usual repository.
+fall back to your usual repository. They are tool defaults only: the Git chip
+reads the checkout's own `origin`, so a workspace that moved to another owner
+does not keep polling the old one.
 
 ### Tool surface — keep the payload small
 
@@ -238,6 +240,8 @@ when a workspace only files issues or only reviews pull requests.
 | No **Fortea** entry under Settings | the bundle is not selected, or the browser still runs the old client bundle | check `plugin_manager action=list_bundles`, hard-refresh (`Ctrl+F5`), restart DSH if the profile has no HMR |
 | Tools answer `401`/`403` although the form shows a credential name | that credential does not exist, or the token lacks scopes | create it under `refs:` with the exact `tokenEnv` name; regenerate the token with repository, issue and pull-request scopes |
 | `403` from the Gitea page over a LAN/Tailscale hostname | a pre-0.8 build whose request guard fell back to loopback-only | upgrade to 0.8.1 or newer, then reload the Host half |
+| The Git chip shows no PR/CI for a workspace | its `origin` is not on the configured instance, so no Forgejo lookup is made | point `origin` at the repository on that instance |
+| The chip's PR/CI is a few minutes stale | enrichment is cached (5 min; missing repositories 1 h) to keep Forgejo load low | click the refresh button in the drawer |
 
 ## The toolset
 
@@ -491,6 +495,13 @@ tabs: **Status**, **Graph & CI** (commit graph with per-commit CI statuses),
 header starts with the **Gitea or Forgejo logo and the repository name as one
 link** to the repository's web page — the URL comes from the checkout's
 `origin` remote, and the icon (Forgejo, Gitea or hidden) is a setting.
+
+The chip's PR, CI and mirror lookup follows that same `origin`, not
+`defaultOwner`/`defaultRepo`, and is skipped when the remote belongs to another
+host. Forgejo responses are cached for five minutes per repository, branch and
+head; a repository that answers `404` (or `401`/`403`) is not probed again for
+an hour. The drawer's refresh button bypasses any of those cached windows once.
+Local branch, dirty and ahead/behind state keeps refreshing every few seconds.
 
 **Webhooks in, events out.** Point a Gitea/Forgejo webhook at
 `POST /dsh-gitea/webhook` and the payload is verified with HMAC-SHA256 using

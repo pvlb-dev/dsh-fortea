@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { buildRepoLink, parseRemoteWebUrl, redactRemoteUrl } from '../lib/repo-link.js'
+import { buildRepoLink, parseRemoteRepo, parseRemoteWebUrl, redactRemoteUrl } from '../lib/repo-link.js'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const client = readFileSync(join(root, 'lib/client.js'), 'utf8')
@@ -51,6 +51,45 @@ test('#63: local paths and unusable remotes produce no link', () => {
   for (const remote of ['', '/home/dsh/repos/foo', 'file:///home/dsh/repos/foo', 'https://git.example']) {
     assert.equal(parseRemoteWebUrl(remote), '', remote)
   }
+})
+
+test('#98: the chip identifies the checkout from origin, not the tool default', () => {
+  const baseUrl = 'https://git.pvlb.dev'
+  assert.deepEqual(
+    parseRemoteRepo('git@git.pvlb.dev:rust/mandelbrot.git', { baseUrl }),
+    { owner: 'rust', repo: 'mandelbrot' },
+  )
+  assert.deepEqual(
+    parseRemoteRepo('ssh://git@git.pvlb.dev:2222/rust/mandelbrot.git', { baseUrl }),
+    { owner: 'rust', repo: 'mandelbrot' },
+  )
+  assert.deepEqual(
+    parseRemoteRepo('https://oauth2:secret@git.pvlb.dev/ml-lab/floppy-burd.git', { baseUrl }),
+    { owner: 'ml-lab', repo: 'floppy-burd' },
+  )
+  assert.deepEqual(
+    parseRemoteRepo('https://git.pvlb.dev:8443/rust/mandelbrot.git', { baseUrl: 'https://git.pvlb.dev:8443' }),
+    { owner: 'rust', repo: 'mandelbrot' },
+  )
+  assert.equal(
+    parseRemoteRepo('https://git.pvlb.dev:9443/rust/mandelbrot.git', { baseUrl: 'https://git.pvlb.dev:8443' }),
+    null,
+  )
+  for (const [remote, base] of [
+    ['https://github.com/rust/mandelbrot.git', baseUrl],
+    ['git@github.com:rust/mandelbrot.git', baseUrl],
+    ['/home/deeps/Projects/mandelbrot', baseUrl],
+    ['git@git.pvlb.dev:rust/mandelbrot.git', ''],
+  ]) {
+    assert.equal(parseRemoteRepo(remote, { baseUrl: base }), null, `${remote} @ ${base}`)
+  }
+})
+
+test('#98: the chip route never enriches with the configured default owner', () => {
+  assert.match(routes, /parseRemoteRepo\(snap\.remoteUrl/)
+  assert.match(routes, /getChipEnrichment\(\{/)
+  assert.match(routes, /chipScopeKey\(\{/)
+  assert.doesNotMatch(routes, /owner:\s*cfg\.defaultOwner/)
 })
 
 test('#63: buildRepoLink honors the icon setting and the config fallback', () => {

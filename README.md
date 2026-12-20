@@ -72,8 +72,10 @@ follow-up issue without leaving the chat.
 
 ## Requirements
 
-- DeepSeek Harness `0.2.x` — the `0.2.0` and `0.2.1` prerelease lines are both
-  in the package's peer range.
+- DeepSeek Harness `0.2.x` or `0.3.x` — the `0.2.0`, `0.2.1`, `0.2.2` and
+  `0.3.0` prerelease lines are all in the package's peer range. DSH 0.3.x also
+  needs the Token authentication Provider mounted beside Connection; the shipped
+  Web profile already does this.
 - Node.js 20 or newer.
 - `pnpm` that DSH can execute — Plugin Manager shells out to it for profile
   installs.
@@ -389,7 +391,9 @@ rails an autonomous agent needs.*
 - **`fortea_code_search`** — real `git grep` in the workspace, because the
   Gitea REST API has no server-side code search.
 - **`fortea_repo_bootstrap`** — scaffold a repository from a safe template
-  (README, gitignore, CI, issue/PR templates); dry run by default.
+  (README, gitignore, CI, issue/PR templates); dry run by default. The dry run
+  names the target `owner/name`; set `owner` to create under an organisation,
+  omit it to create under the authenticated user.
 - **`fortea_repo_analytics`** — open/closed issue counts, PR metrics and
   average cycle time; read-only.
 - **`fortea_mirror_public`** — a public-mirror plan (sanitize history, push
@@ -445,7 +449,8 @@ rails an autonomous agent needs.*
 - **`fortea_worktree_gc`** — find merged or abandoned worktrees and prune the
   verified ones; dry run until you pass `prune` and confirm.
 - **`fortea_git_graph`** — topological commit graph with lanes, branch/tag
-  refs and optional CI statuses per commit.
+  refs and optional CI statuses per commit; renders one readable line per
+  commit instead of raw JSON.
 - **`fortea_action_card`** — a Generative-UI action card for an issue, PR or
   branch whose buttons dispatch through the plugin's Hub endpoint.
 
@@ -592,7 +597,8 @@ What the fork adds on top of upstream:
 |:--|:--|
 | `settings.section` registration (`Settings → Fortea`) | upstream's `settings.plugin.item` seat was removed in DSH 0.2.x and rendered nowhere |
 | Route-backed settings form (`GET`/`POST /dsh-gitea/config`) with `writable` + Retry | the browser `configForms` mirror is memory-only on non-loopback pages and hid every field |
-| `lib/http-guard.js`: a mounted DSH Connection fence is authoritative for reads and writes | admitted Tailscale/LAN requests fell through to the loopback-only fallback and became `403` |
+| `lib/http-guard.js`: a mounted DSH Connection fence is authoritative for reads and writes — the WebServer-admitted `Peer` on 0.3.x (`admit()` fallback), `requestRejection()` on 0.2.x | admitted Tailscale/LAN requests fell through to the loopback-only fallback and became `403` |
+| Explicit DSH 0.3 route auth policies (`required` except the HMAC webhook, `anonymous`) | DSH 0.3 web routes default to `required`, which would reject Forgejo webhooks |
 | `scripts/dev-link-dsh.mjs` (`npm run dev:link`) | pnpm `link:` installs do not resolve the plugin's DSH peers |
 | `updates` Config switch + a one-click updater | the updater installs this fork's published package, not upstream's; the switch protects a `link:` dev checkout |
 | `test/` regression suite + `scripts/leak-scan.mjs` | upstream's public tree ships the `npm test` script but not the test files |

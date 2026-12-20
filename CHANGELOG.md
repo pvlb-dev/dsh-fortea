@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.10.6] - 2026-12-21
+
+### DSH 0.3 compatibility
+
+- The four DSH peer ranges now accept the 0.3 line (`>=0.3.0-0 <0.4.0-0`) while
+  keeping 0.2.x supported. The plugin is verified against `0.3.0-rc.4`.
+- Host web routes declare their auth policy for DSH 0.3, where routes default to
+  `required`: browser routes are `required`; the Forgejo webhook is `anonymous`
+  because it authenticates itself with the HMAC signature check.
+- The HTTP guard consumes the `Peer` DSH 0.3 WebServer already admitted (with an
+  `admit()` fallback), while keeping `requestRejection()` for 0.2.x; an admitted
+  Tailscale/LAN request no longer falls through to the loopback-only fallback
+  and becomes `403`.
+- The client bundle was checked against the React 19 runtime and the DSH 0.3
+  client module contract; it uses only supported hooks/components.
+
+### Tool fixes
+
+- **`fortea_git_graph`** renders one commit per line with lane glyphs, subject,
+  author, refs and CI status, plus a pagination hint, instead of
+  "Unrecognised response" and clipped JSON (#88).
+- **`fortea_repo_bootstrap`** accepts `owner` to create under an organisation.
+  The dry run resolves and prints the target `owner/name`; omitting `owner`
+  keeps creating under the authenticated user (#92).
+
 ## [0.10.5] - 2026-12-15
 
 ### The Git chip no longer polls stale repositories

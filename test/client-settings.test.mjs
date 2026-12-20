@@ -13,6 +13,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 const client = readFileSync(join(root, 'lib/client.js'), 'utf8')
 const routes = readFileSync(join(root, 'lib/routes.js'), 'utf8')
+const updater = readFileSync(join(root, 'lib/plugin-updater.js'), 'utf8')
 const hostEntry = readFileSync(join(root, 'lib/index.js'), 'utf8')
 const patch = readFileSync(join(root, 'cordis.patch.yml'), 'utf8')
 
@@ -22,6 +23,29 @@ test('client manifest and bundle exports are present', () => {
   assert.equal(pkg.exports['./client'], './lib/client.js')
   assert.match(pkg.exports['./cordis.patch.yml'], /cordis\.patch\.yml$/)
   assert.ok(pkg.peerDependencies['@deepseek-ai/dsh-tools'].includes('0.2.0-rc.1'))
+  for (const peer of [
+    '@deepseek-ai/dsh-credentials',
+    '@deepseek-ai/dsh-host-webserver',
+    '@deepseek-ai/dsh-settings',
+    '@deepseek-ai/dsh-tools',
+  ]) {
+    assert.ok(
+      pkg.peerDependencies[peer].includes('>=0.3.0-0 <0.4.0-0'),
+      `${peer} must accept the DSH 0.3 line`,
+    )
+  }
+})
+
+test('every Host route declares its DSH 0.3 auth policy', () => {
+  // DSH 0.3 web routes default to `required`; an undeclared route would be
+  // ambiguous across releases. The webhook is the one public endpoint and
+  // authenticates itself with the HMAC signature.
+  const required = routes.match(/auth: 'required'/g) || []
+  const anonymous = routes.match(/auth: 'anonymous'/g) || []
+  assert.equal(required.length, 7, 'seven authenticated Host routes')
+  assert.equal(anonymous.length, 1, 'the webhook is the only anonymous route')
+  assert.match(routes, /path: '\/dsh-gitea\/webhook',[\s\S]{0,240}auth: 'anonymous'/)
+  assert.match(updater, /path: options\.endpoint,\s*auth: 'required'/)
 })
 
 test('client registers the DSH 0.2.x settings and row configuration seats', () => {
@@ -118,6 +142,46 @@ test('a mounted Connection fence is authoritative for trusted non-loopback hosts
   // Without Connection the same request stays fail-closed.
   assert.equal(getRejectionStatus(trustedTailscaleRequest), 403)
   assert.equal(getWriteRejectionStatus(trustedTailscaleRequest), 403)
+})
+
+test('a DSH 0.3 Connection fence exposes admit() instead of requestRejection()', () => {
+  const admitted = { admit: () => ({ peer: {} }) }
+  const rejected401 = { admit: () => ({ rejection: 401 }) }
+  const rejected403 = { admit: () => ({ rejection: 403 }) }
+  const unavailable503 = { admit: () => ({ rejection: 503 }) }
+  const throwing = { admit: () => { throw new Error('connection failure') } }
+  const trustedTailscaleRequest = {
+    headers: {
+      host: 'harness.example.ts.net',
+      origin: 'https://harness.example.ts.net',
+      'sec-fetch-site': 'same-origin',
+    },
+    socket: { remoteAddress: '100.64.0.8' },
+  }
+
+  assert.equal(getRejectionStatus(trustedTailscaleRequest, { connection: admitted }), undefined)
+  assert.equal(getWriteRejectionStatus(trustedTailscaleRequest, { connection: admitted }), undefined)
+  assert.equal(getRejectionStatus(trustedTailscaleRequest, { connection: rejected401 }), 401)
+  assert.equal(getRejectionStatus(trustedTailscaleRequest, { connection: rejected403 }), 403)
+  assert.equal(getRejectionStatus(trustedTailscaleRequest, { connection: unavailable503 }), 503)
+  assert.equal(getRejectionStatus(trustedTailscaleRequest, { connection: throwing }), 403)
+  // A Connection object without either fence method is not authoritative.
+  assert.equal(getRejectionStatus(trustedTailscaleRequest, { connection: {} }), 403)
+})
+
+test('a Peer passed by DSH 0.3 WebServer means the route is already admitted', () => {
+  // Calling connection.admit() again from a plugin that does not inject the
+  // Connection services throws "without inject"; the handler must trust the
+  // Peer WebServer admitted and skip the duplicate check.
+  const denied = { admit: () => ({ rejection: 401 }) }
+  const request = {
+    headers: { host: 'harness.example.ts.net' },
+    socket: { remoteAddress: '100.64.0.8' },
+  }
+  assert.equal(getRejectionStatus(request, { connection: denied, peer: { id: 'peer' } }), undefined)
+  assert.equal(getWriteRejectionStatus(request, { connection: denied, peer: { id: 'peer' } }), undefined)
+  // The Peer alone is enough even if the plugin cannot resolve Connection.
+  assert.equal(getWriteRejectionStatus(request, { peer: { id: 'peer' } }), undefined)
 })
 
 test('credential references reject token-shaped input', () => {

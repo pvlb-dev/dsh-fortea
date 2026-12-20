@@ -58,6 +58,29 @@ test('empty lists get a per-tool message (#5)', () => {
   assert.equal(text('fortea_org', ok([])), 'No results.')
 })
 
+test('git graph renders commit lines and lanes instead of raw JSON (#88)', () => {
+  const out = text('fortea_git_graph', ok({
+    commits: [
+      { oid: '60073b2abcdef', parents: ['0000000'], author: 'dsh', authorTime: 1, subject: 'fix(hub): one thing', refs: ['master', 'origin/master'] },
+      { oid: 'abc1234567890', parents: [], author: 'dsh', authorTime: 1, subject: 'second', refs: [] },
+    ],
+    lanes: [
+      { columns: ['node'], nodeColumn: 0, merge: false },
+      { columns: ['pass', 'node'], nodeColumn: 1, merge: false },
+    ],
+    hasMore: true,
+    nextOffset: 2,
+  }))
+  assert.doesNotMatch(out, /Unrecognised response/)
+  assert.match(out, /● 60073b2a fix\(hub\): one thing — dsh \[master, origin\/master\]/)
+  assert.match(out, /│● abc12345 second — dsh/)
+  assert.match(out, /skip: 2/)
+})
+
+test('an empty git graph says so instead of printing raw JSON (#88)', () => {
+  assert.equal(text('fortea_git_graph', ok({ commits: [], lanes: [] })), 'No commits.')
+})
+
 test('unknown objects render an identifying line plus a bounded snippet (#5)', () => {
   const out = text('fortea_unknown_tool', ok({ title: 'Onboarding', content: 'x'.repeat(400) }))
   const [head, snippet] = out.split('\n')

@@ -206,7 +206,10 @@ when a workspace only files issues or only reviews pull requests.
   matches the words against the operation names, descriptions and a small
   keyword map, runs the single confident operation, and otherwise answers with
   the closest names, so a second call is cheap. An exact name always resolves
-  first. The 99-line catalog was the payload this surface exists to remove
+  first. When the words spell out exactly one operation's name, the subset gate
+  resolves it even if a longer sub-operation shares those words (`pr_merge` vs
+  `pr_merge_status`); it is on by default, and `fuzzySubsetGate: false` restores
+  the score-margin-only matcher. The 99-line catalog was the payload this surface exists to remove
   (#77); the description is 690 B and stays under 1 KB. It still says the
   operations are **not separate tools**, because a direct `fortea_issue_list`
   invocation can only fail at the harness level (#67). Configs that already

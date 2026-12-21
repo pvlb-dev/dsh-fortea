@@ -11,8 +11,8 @@
  * ambiguous. `resolved@1` is the metric the dispatcher pays for in turns, so it
  * is reported next to ranked recall.
  *
- * `--subset` measures the experimental subset gate (see resolveQuery) instead
- * of the shipped margin gate.
+ * The default matcher is the subset gate (see resolveQuery); the score-margin
+ * gate is kept as the opt-out comparison. Both are reported.
  */
 import { TOOL_DEFS } from '../lib/tool-defs.js'
 import { buildFuzzyDescription, rankOperations, resolveQuery, summarizeDef } from '../lib/fuzzy-search.js'
@@ -29,8 +29,8 @@ const LEGACY_CATALOG_BYTES = 8804
 const description = buildFuzzyDescription(TOOL_DEFS)
 
 const MODES = [
-  { name: 'margin gate (current)', options: {} },
-  { name: 'subset gate (experiment)', options: { subsetGate: true } },
+  { name: 'subset gate (default)', options: { subsetGate: true } },
+  { name: 'margin gate (opt-out)', options: {} },
 ]
 
 const evaluate = (tasks, options) => tasks.map((task) => {

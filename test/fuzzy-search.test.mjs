@@ -15,9 +15,10 @@ import { HOLDOUT, TASKS } from '../scripts/fuzzy-tasks.mjs'
 // (see AGENTS.md). The matcher tests below never need it; only the boot-level
 // assertions do.
 let apply = null
+let parseConfig = null
 let skipReason = false
 try {
-  ({ apply } = await import('../lib/index.js'))
+  ({ apply, parseConfig } = await import('../lib/index.js'))
 } catch (err) {
   if (err?.code !== 'ERR_MODULE_NOT_FOUND') throw err
   skipReason = `DSH peer packages are not installed here (${err.message.split('\n')[0]})`
@@ -86,6 +87,12 @@ test('a generic word alone is not confidence (#79)', () => {
   // ...but a generic word next to a real one still resolves.
   assert.equal(resolveQuery(TOOL_DEFS, 'gitea whoami').kind, 'confident')
   assert.equal(resolveQuery(TOOL_DEFS, 'gitea whoami').def.name, 'fortea_whoami')
+})
+
+bootTest('the fuzzy subset gate is on by default and can be turned off', () => {
+  // parseConfig needs the DSH peers, like the other boot-level checks.
+  assert.equal(parseConfig({}).fuzzySubsetGate, true)
+  assert.equal(parseConfig({ fuzzySubsetGate: false }).fuzzySubsetGate, false)
 })
 
 test('the subset gate resolves a fully named operation over a longer sub-op (#77 research)', () => {

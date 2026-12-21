@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.10.7] - 2026-12-21
+
+### The fuzzy subset gate is the default
+
+- `fuzzySubsetGate` now defaults to `true`: when a free-text ask spells out
+  exactly one operation's name, the dispatcher resolves it even when a longer
+  sub-operation shares those words (`pr_merge` vs `pr_merge_status`). Set
+  `fuzzySubsetGate: false` to return to the score-margin-only matcher.
+- The offline eval still reports no confident-wrong resolutions; compared with
+  the margin gate, resolved@1 improves on the dev, adversarial and typo sets.
+- The Settings hint no longer calls the gate a spike.
+- The branch's fuzzy verb gate (#96) and workflow-dispatch / workflow-keyword
+  fixes (#97), previously only on `spike/fuzzy-gate`, now ship from `master`.
+
 ## [0.10.6] - 2026-12-21
 
 ### DSH 0.3 compatibility

@@ -4,6 +4,9 @@
 
 ### The fuzzy subset gate is the default
 
+- The package now declares `engines.dsh` (`>=0.1.7-rc.2 <0.4.0-0`); DSH 0.3
+  reads that range in preference to the DSH peer ranges, which keep their 0.3
+  clause too.
 - `fuzzySubsetGate` now defaults to `true`: when a free-text ask spells out
   exactly one operation's name, the dispatcher resolves it even when a longer
   sub-operation shares those words (`pr_merge` vs `pr_merge_status`). Set

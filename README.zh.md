@@ -8,7 +8,7 @@
 
 主仓库：[pvlb.dev/dsh-plugins/dsh-fortea](https://git.pvlb.dev/dsh-plugins/dsh-fortea/)
 
-96 个一等工具 · 可按预设切换的工具面 · 设置页 · 实时 Git 状态徽标
+99 个一等工具 · 可按预设切换的工具面 · 设置页 · 实时 Git 状态徽标
 
 [安装](#安装) · [配置](#配置) · [工具集](#工具集) · [安全](#默认即安全) · [开发](#开发) · [npm](https://www.npmjs.com/package/dsh-fortea)
 
@@ -21,7 +21,7 @@
 ## 这是什么
 
 `dsh-fortea` 把 DeepSeek Harness 会话连接到你自己托管的 Gitea 或 Forgejo
-实例：agent 获得 96 个 schema 显式声明的一等工具，覆盖 issue、pull request、
+实例：agent 获得 99 个 schema 显式声明的一等工具，覆盖 issue、pull request、
 评审、CI、release 和仓库（默认通过 2 个 `dispatcher` 元工具按需提供每个操作
 的 schema）；你则在会话头部获得一个 **设置 → Fortea** 页面和一个
 **Git 状态徽标**。
@@ -63,8 +63,9 @@ issue，全程都不用离开对话。
 
 ## 环境要求
 
-- DeepSeek Harness `0.2.x` —— `0.2.0` 和 `0.2.1` 两条预发布线都在包的 peer
-  范围内。
+- DeepSeek Harness `0.2.x` 或 `0.3.x` —— `0.2.0`、`0.2.1`、`0.2.2` 和
+  `0.3.0` 预发布线都在包的 peer 范围内。DSH 0.3.x 还需要在 Connection 旁边
+  挂载 Token 认证 Provider；随包发布的 Web profile 已经这样做了。
 - Node.js 20 或更新版本。
 - DSH 能执行的 `pnpm` —— Plugin Manager 会调用它来安装 profile。
 - DSH 主机上有 `git`（用 tarball 兜底安装则不需要）。
@@ -147,13 +148,14 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
 轮换 token 会在下一次工具调用时生效，无需重启。
 
 可选：设置 `defaultOwner` 和 `defaultRepo`，让省略 `owner`/`repo` 的工具
-回退到你常用的仓库。
+回退到你常用的仓库。它们只是工具默认值：Git 徽标读取 checkout 自己的
+`origin`，因此工作区搬到别的 owner 下不会继续轮询旧的。
 
 ### 工具面 —— 减小请求载荷
 
 每个已注册工具的 schema 都会绑定进每一次请求，所以插件提供了预设开关。
-**默认是 `dispatcher`**（自 0.8.9 起）：两个元工具让全部 96 个操作保持可达，
-而常驻载荷约 1.4 KB 而非约 64 KB。想把这 96 个工具当作一等函数调用时，在配置
+**默认是 `dispatcher`**（自 0.8.9 起）：两个元工具让全部 99 个操作保持可达，
+而常驻载荷约 1.4 KB 而非约 64 KB。想把这 99 个工具当作一等函数调用时，在配置
 或设置下拉框里选 `preset: full`；如果某个工作区只提 issue 或只评审 PR，可以
 再收窄。
 
@@ -169,14 +171,14 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
 | 预设 | 工具数 | 载荷字节 | ≈ Token 数 |
 |:--|--:|--:|--:|
 | `dispatcher`（默认） | 2 | 1,401 | ~0.4k |
-| `full` | 96 | 65,722 | ~17.7k |
+| `full` | 99 | 65,722 | ~17.7k |
 | `core` | 15 | 12,087 | ~3.3k |
 | `issues` | 22 | 16,041 | ~4.3k |
 | `prs` | 27 | 17,480 | ~4.7k |
-| `repos` | 17 | 12,134 | ~3.3k |
+| `repos` | 20 | 12,134 | ~3.3k |
 | `ops` | 30 | 20,067 | ~5.4k |
 | `none` | 0 | 0 | 0 |
-| `full` + `legacyAliases` | 133 | 107,936 | ~29k |
+| `full` + `legacyAliases` | 136 | 107,936 | ~29k |
 
 - `core` 是 15 个高频工具；领域预设互不重叠，并集即 `full`。`*` 是唯一的
   通配符，匹配不到任何工具的模式会在设置表单和日志中报告，而不是被静默忽略。
@@ -190,7 +192,10 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
   返回某个操作的 JSON Schema）。注册表是**稳定**的 —— 不做动态注册 —— 因此
   请求前缀可缓存，同时每个操作仍然可达；`preset: full` 一行即可换回类型化
   工具面。**描述里没有操作目录**：`operation` 是自由文本，由关键字匹配器
-  解析为一个操作（精确的操作名仍然优先），有歧义时返回最接近的名字而不是
+  解析为一个操作（精确的操作名仍然优先）；当措辞正好拼出一个操作的完整名称时，
+  即使存在共享这些词的更长子操作（`pr_merge` vs `pr_merge_status`），subset
+  gate 也会直接解析。它默认开启，设置 `fuzzySubsetGate: false` 可恢复仅按
+  分数差距匹配。有歧义时返回最接近的名字而不是
   猜测；`fortea_help` 给出该操作的 JSON Schema。描述本身 690 B，远低于 1 KB。
   它仍然说明这些名字是**操作，不是工具**，因为直接调用 `fortea_issue_list`
   只会在 harness 层失败（#67）。已经
@@ -221,11 +226,13 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
 | 设置里没有 **Fortea** 条目 | bundle 没被选中，或浏览器还在跑旧的客户端 bundle | 检查 `plugin_manager action=list_bundles`，硬刷新（`Ctrl+F5`），profile 没有 HMR 时重启 DSH |
 | 表单显示了凭据名称，工具却返回 `401`/`403` | 该凭据不存在，或 token 缺少范围 | 用与 `tokenEnv` 完全相同的名称在 `refs:` 下创建；用 repository、issue、pull-request 范围重新生成 token |
 | 通过 LAN/Tailscale 主机名访问 Gitea 页面返回 `403` | 0.8 之前的构建，请求守卫回退到仅回环 | 升级到 0.8.1 或更新版本，然后重载 Host 端 |
+| Git 徽标对某个工作区不显示 PR/CI | 它的 `origin` 不在配置的实例上，因此不会发起 Forgejo 查询 | 把 `origin` 指向该实例上的仓库 |
+| 徽标的 PR/CI 几分钟后才更新 | 富化结果被缓存（5 分钟；缺失的仓库 1 小时），以降低 Forgejo 负载 | 点击抽屉里的刷新按钮 |
 
 ## 工具集
 
-**96 个一等工具**（`full` 预设全部公开；默认的 `dispatcher` 预设通过两个元工具
-也能触达全部 96 个）外加自 0.8.5 起需显式开启的 **37 个兼容别名**。仓库级工具
+**99 个一等工具**（`full` 预设全部公开；默认的 `dispatcher` 预设通过两个元工具
+也能触达全部 99 个）外加自 0.8.5 起需显式开启的 **37 个兼容别名**。仓库级工具
 接受可选的 `owner`/`repo`（回退顺序：
 `defaultOwner`/`defaultRepo`，然后是会话的 git origin），每个工具还接受
 `instance` 选择器以支持多实例。破坏性工具需要 `confirm: true`，风险较高的
@@ -238,7 +245,7 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
 |:--|--:|:--|
 | 规划：issue、标签、里程碑 | 22 | 提交、分诊、模板、查重、批量操作、issue → PR |
 | 评审与合并 | 27 | PR、带建议的行内评审、合并门禁、rebase、堆叠、冲突 |
-| 仓库与历史 | 11 | 分支、tag、文件正文、提交、比较、搜索、镜像状态 |
+| 仓库与历史 | 14 | 分支、tag、仓库元数据、文件正文、提交、比较、搜索 |
 | 运维与治理 | 17 | 健康度、分诊摘要、定时检查、分支保护、webhook、组织、wiki、用户 |
 | 本地 git 与工作树 | 7 | 工作树、提交图、操作卡片 |
 | 发布 | 12 | release、semver 与 changelog、CI 运行与日志分析、包、同步、事故 |
@@ -253,7 +260,9 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
 - **`fortea_issue_get`** —— 单个 issue，可选带评论。
 - **`fortea_issue_create`** —— 一次调用设置标题、正文、标签（名称或数字 id）、
   assignee 和里程碑。
-- **`fortea_issue_update`** —— 修改标题、正文或状态。
+- **`fortea_issue_update`** —— 修改标题、正文或状态；设置或清除里程碑
+  （`milestone` id；`0` 或 `null` 清除）；可用数字 id 替换标签集（追加请用
+  `fortea_labels` 的 `action=add_to_issue`）。
 - **`fortea_issue_close`** —— 一步关闭 issue。
 - **`fortea_issue_comment`** —— 添加评论。
 - **`fortea_issue_comments`** —— 列出评论，每条标记 `mine: true/false`。
@@ -329,7 +338,7 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
 - **`fortea_pr_policy`** —— 读取并校验 `.gitea/pr-policy.yml`，可选对照变更
   文件列表。
 
-### 仓库与历史：分支、tag、文件、搜索 —— 11 个工具
+### 仓库与历史：分支、tag、文件、搜索 —— 14 个工具
 
 *agent 在改代码之前需要看代码的一切。*
 
@@ -339,11 +348,18 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
   目录列表；空路径列出根目录。
 - **`fortea_repo_commits`** —— 分支或 SHA 的提交，支持分页。
 - **`fortea_repo_compare`** —— 比较 `base...head`。
+- **`fortea_repo_update`** —— 修改仓库设置（`description`、`private`、
+  `default_branch`、`archived`、`has_issues`、`has_wiki`、
+  `has_pull_requests`）并返回修改后的仓库；需要 `confirm: true`。
 - **`fortea_repo_search`** —— 在实例上搜索仓库。
+- **`fortea_repo_get`** —— 单个仓库的元数据：私有标志、默认分支、clone URL、
+  描述和最后更新时间。
+- **`fortea_repo_list`** —— 某个组织（`org`）的仓库，或省略 `org` 时 token 用户的仓库。
 - **`fortea_code_search`** —— 在工作区执行真正的 `git grep`，因为 Gitea REST
   API 没有服务端代码搜索。
 - **`fortea_repo_bootstrap`** —— 从安全模板搭建仓库（README、gitignore、CI、
-  issue/PR 模板）；默认试运行。
+  issue/PR 模板）；默认试运行。dry run 会显示目标 `owner/name`；设置 `owner`
+  可在组织下创建，省略则在认证用户名下创建。
 - **`fortea_repo_analytics`** —— open/closed issue 数、PR 指标和平均周期时间；
   只读。
 - **`fortea_mirror_public`** —— 公开镜像计划（清理历史、推送步骤）；只读，
@@ -395,7 +411,7 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
 - **`fortea_worktree_gc`** —— 找出已合并或废弃的工作树并清理已确认的；在你
   传入 `prune` 并确认前只试运行。
 - **`fortea_git_graph`** —— 带泳道、分支/tag ref 和每提交可选 CI 状态的拓扑
-  提交图。
+  提交图；以每行一个提交的可读文本渲染，而不是原始 JSON。
 - **`fortea_action_card`** —— 为 issue、PR 或分支生成 Generative-UI 操作
   卡片，按钮通过插件的 Hub 端点分发。
 
@@ -440,6 +456,12 @@ DSH 的凭据存储会在文件变化时重新加载，并在每次调用时解�
 **Events & PRs**（实时事件流和 PR 上下文）和 **Hub**。抽屉头部以
 **Gitea 或 Forgejo 图标加仓库名组成的一个链接**开头，指向仓库网页 —— URL 来自
 checkout 的 `origin` remote，图标（Forgejo、Gitea 或隐藏）是一个设置项。
+
+**徽标的 PR、CI 和镜像查询也跟随同一个 `origin`**，而不是
+`defaultOwner`/`defaultRepo`；remote 属于另一个主机时会直接跳过。Forgejo 的
+响应按仓库、分支和 head 缓存五分钟；返回 `404`（或 `401`/`403`）的仓库一小时
+内不再探测。抽屉的刷新按钮会绕过一次这些缓存窗口。本地分支、脏状态和
+ahead/behind 仍每几秒刷新。
 
 **Webhook 进来，事件出去。** 把 Gitea/Forgejo webhook 指向
 `POST /dsh-gitea/webhook`，载荷会用 `webhookSecretEnv` 指定的凭据做
@@ -516,7 +538,8 @@ profile 行（本部署就有）只需把 `name:` 指向 `dsh-fortea`；行 id �
 |:--|:--|
 | `settings.section` 注册（**设置 → Fortea**） | 上游的 `settings.plugin.item` 座位在 DSH 0.2.x 中被移除，无法渲染 |
 | 由路由支撑的设置表单（`GET`/`POST /dsh-gitea/config`），带 `writable` 和 Retry | 浏览器的 `configForms` 镜像在非回环页面上只有内存状态，会隐藏所有字段 |
-| `lib/http-guard.js`：挂载的 DSH Connection 围栏对读和写都具权威性 | 被放行的 Tailscale/LAN 请求会落到仅回环的兜底逻辑，变成 `403` |
+| `lib/http-guard.js`：挂载的 DSH Connection 围栏对读和写都具权威性 —— 0.3.x 使用 WebServer 已放行的 `Peer`（`admit()` 兜底），0.2.x 使用 `requestRejection()` | 被放行的 Tailscale/LAN 请求会落到仅回环的兜底逻辑，变成 `403` |
+| 显式的 DSH 0.3 路由认证策略（除 HMAC webhook 外均为 `required`，webhook 为 `anonymous`） | DSH 0.3 的 web 路由默认 `required`，会把 Forgejo webhook 拒掉 |
 | `scripts/dev-link-dsh.mjs`（`npm run dev:link`） | pnpm 的 `link:` 安装不会解析插件的 DSH peer |
 | `updates` Config 开关 + 指向 Forgejo npm registry 的更新器 | 更新器安装的是**我们**发布的包，不是上游的；开关保护 `link:` 开发 checkout |
 | `test/` 回归套件 + `scripts/leak-scan.mjs` | 上游公开树带了 `npm test` 脚本却没有测试文件 |
@@ -579,7 +602,7 @@ npm run test:leaks   # 可发布树卫生：私有路径/scope/token 字面量/�
 
 | 工作流 | 触发 | 作用 |
 |:--|:--|:--|
-| `ci.yml` | push 到 `master`、手动触发 | Node 22.6 → `npm run check`，然后 `npm pack --dry-run` |
+| `ci.yml` | push 到 `master`、手动触发 | Node 24.22.3 → `npm run check`，然后 `npm pack --dry-run` |
 | `publish.yml` | tag `v*`（手动 = 试运行） | 重跑检查，要求 tag 等于 `v<package.json version>`，发布到 Forgejo registry，跳过已发布的版本 |
 | `publish-npmjs.yml` | tag `v*`（手动 = 仅检查） | 同样的检查和 tag 守卫，然后 `npm stage publish` 到公共 npm registry；`NPMJS_TOKEN` 密钥缺失时跳过 |
 | `release.yml` | tag `v*`（手动 = notes 预览） | 为 tag 创建 Forgejo release 页面：名称和 notes 来自 `CHANGELOG.md`，外加 npm tarball 作为可下载资产；从不重写已有 release |
@@ -624,14 +647,14 @@ npm stage approve <stage-id>
 
 版本管理：
 
-- 当前 fork 版本 `0.10.0`，tag `v0.10.0`；更早的构建使用
+- 当前 fork 版本 `0.10.7`，tag `v0.10.7`；更早的构建使用
   `<upstream base>-dsh.<n>`（例如 `0.7.40-dsh.7`），hotfix 可以使用
-  `0.10.0-dsh.<n>`。服务器上每个生效状态都要打 tag。
-- 回滚：`git checkout v0.10.0`，把 bundle 关掉再打开，硬刷新。
+  `0.10.7-dsh.<n>`。服务器上每个生效状态都要打 tag。
+- 回滚：`git checkout v0.10.7`，把 bundle 关掉再打开，硬刷新。
 - `CHANGELOG.md` 每个 release 加一条 fork 条目；上游条目保持不动。
 - 让 `peerDependencies` 中的 DSH 范围跟上 Harness 预发布线（当前包含
-  `>=0.1.7-rc.2 <0.2.0-0`、`>=0.2.0-rc.1 <0.3.0-0` 和
-  `>=0.2.1-0 <0.3.0-0`）—— 范围没有命中的线会让插件在 Harness 升级后
+  `>=0.1.7-rc.2 <0.2.0-0`、`>=0.2.0-rc.1 <0.3.0-0`、`>=0.2.1-0 <0.3.0-0`
+  和 `>=0.3.0-0 <0.4.0-0`）—— 范围没有命中的线会让插件在 Harness 升级后
   静默不加载。
 
 更新器：

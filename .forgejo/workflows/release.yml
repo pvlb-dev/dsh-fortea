@@ -27,7 +27,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: "22.6"
+          node-version: "24.22.3"
 
       - name: Verify release tag matches package version
         if: startsWith(github.ref, 'refs/tags/v')
